@@ -8,7 +8,7 @@
 //
 // `?.` guards against import.meta.env itself being undefined (unbuilt source
 // served directly, bypassing Vite) - see gemini-ocr.js's matching note.
-export const PROXY_DEFAULT = 'https://api.jaypengx.com';
+const PROXY_DEFAULT = 'https://api.jaypengx.com';
 const PROXY_BASE_URL = (import.meta.env?.VITE_PROXY_URL ?? PROXY_DEFAULT).trim().replace(/\/+$/, '');
 
 export function proxyPath(path) {
