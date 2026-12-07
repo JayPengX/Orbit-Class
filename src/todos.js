@@ -142,12 +142,13 @@ function openAllSheet() {
     const order = [...groups.keys()].sort((a, b) => (a === 'done') - (b === 'done') || (a === 'none') - (b === 'none') || a.localeCompare(b));
     body.replaceChildren(
       ...order.map(k =>
-        kitUI.section(k === 'done' ? L('做完了', 'Done') : k === 'none' ? L('沒有日期', 'No date') : dueWords(k, now), el('div', 'q-rowcard', groups.get(k).map(t => todoRow(t, { onToggle: x => (toggle(x), draw()), onOpen: x => (s.close(), openTodoSheet(x)), now }))), { shd: true, cls: 'cx-sec' })
+        kitUI.section(k === 'done' ? L('做完了', 'Done') : k === 'none' ? L('沒有日期', 'No date') : dueWords(k, now), el('div', 'q-rowcard', groups.get(k).map(t => todoRow(t, { onToggle: x => (toggle(x), draw()), onOpen: x => openTodoSheet(x, { onSaved: draw }), now }))), { shd: true, cls: 'cx-sec' })
       )
     );
   };
   draw();
-  const s = kitUI.sheet({ title: L('待辦', 'To do'), body: [body], cls: 'cx-kit-sheet', detent: 'large', closeLabel: L('關閉', 'Close') });
+  // (One opens over the list, drawn again as it changes: Jay 2026-12-07, a sheet's row opens over it.)
+  kitUI.sheet({ title: L('待辦', 'To do'), body: [body], cls: 'cx-kit-sheet', detent: 'large', closeLabel: L('關閉', 'Close') });
 }
 
 // ---- One, added or changed by hand ----
@@ -167,7 +168,7 @@ const dateInput = value => {
   i.value = value || '';
   return i;
 };
-export function openTodoSheet(todo) {
+export function openTodoSheet(todo, { onSaved = () => {} } = {}) {
   const t = todo ? { ...todo } : { id: newId(), kind: 'hw', subject: '', text: '', due: '', done: false, min: 0, plan: '' };
   const text = document.createElement('input');
   text.className = 'cx-input';
@@ -192,12 +193,14 @@ export function openTodoSheet(todo) {
     else list.push(out);
     saveTodos(list);
     s.close();
+    onSaved();
   };
   const foot = kitUI.sheetFoot({ button: { label: todo ? L('儲存', 'Save') : L('加入', 'Add'), onClick: save } });
   const remove = todo ? button('q-btn tinted danger block cx-todo-remove', () => {
     saveTodos(todos().filter(x => x.id !== t.id));
     s.close();
-    kitUI.toast(L('刪掉了', 'Deleted'), { action: { label: L('復原', 'Undo'), onTap: () => saveTodos([...todos(), todo]) } });
+    onSaved();
+    kitUI.toast(L('刪掉了', 'Deleted'), { action: { label: L('復原', 'Undo'), onTap: () => (saveTodos([...todos(), todo]), onSaved()) } });
   }, L('刪除', 'Delete')) : null;
   const s = kitUI.sheet({
     title: todo ? L('待辦', 'To do') : L('新增待辦', 'New to-do'),

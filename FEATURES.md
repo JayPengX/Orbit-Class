@@ -16,6 +16,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 專注飛行 follows the account: begun, handed over, landed or ended in one place (Orbit, the separate app, another device), Class opened anywhere else flies the same flight — `src/flight-store.js`, `src/flight.js`, `src/sync.js`: `focusChanged`, `focusFromPass`, `flightFromPass`
 - A class's icon and colour picked (class sheet, 編輯課表) — `src/subject-picker.js`: `openSubjectPicker`, `subjectColors`
 - 待辦 on 今天, kept with the timetable — `src/todos.js`, `src/todos-data.js`: `renderTodos`, `openTodoSheet`, `todoEntry`
+- A to-do opens over 待辦's list, the list drawn again as it changes — `src/todos.js`: `openTodoSheet(x, { onSaved: draw })`
 - 學校公告摘要 (only the ones for this student) — `src/school-news.js`: `openSchoolPicker`, `renderSchoolNews`, `forMe`, `/class-news`
 - 問我的課表 knows the countdowns still to come (name and days only) — `src/class-ask.js`: `askFacts`
 - 問我的課表 is a chat: each follow-up asked with this visit's earlier turns (Jay 12-07) — `src/class-ask.js`: `function threadOf`, `said?.add(question, line)`
