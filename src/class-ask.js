@@ -90,14 +90,31 @@ export function askFacts(days, now = new Date(), events = []) {
 // The answer: code's, else the AI's. { line, show: [{ day, periods }], days, ai } or { error }.
 // Drawn, never a paragraph (Jay 11-10): the line, then each day shown as its
 // periods (time and subject), those that answer it lit (answerNode).
+// 問我的課表's memory (the kit's aiThread, every app's chat alike): this
+// visit's questions and answers, code's too, sent with the next one so
+// 「那明天呢？」 reads with what came before; 10 quiet minutes start afresh.
+let thread = null;
+let threadAt = 0;
+function threadOf(ai, at = Date.now()) {
+  if (!thread || at - threadAt > 10 * 60_000) thread = ai?.aiThread?.() || null;
+  threadAt = at;
+  return thread;
+}
+export const forgetThread = () => void (thread = null);
+
 export async function askTimetable(question, { now = new Date(), en = false } = {}) {
   const days = familyDays(now, 14);
   const local = localAsk(question, days, now, en);
-  if (local) return { ...local, days, ai: false };
   const ai = await import('#kit/ai.mjs').catch(() => null);
+  const said = threadOf(ai);
+  if (local) {
+    said?.add(question, local.line);
+    return { ...local, days, ai: false };
+  }
   if (!ai?.aiCall) return { error: en ? 'This needs the newer app; reopen Orbit Class.' : '需要更新後才能問，請重新開啟 Orbit Class。' };
-  const r = await ai.aiCall('class-ask', { question, facts: askFacts(days, now, getCountdownEvents()), lang: en ? 'en' : 'zh' });
+  const r = await ai.aiCall('class-ask', { question, facts: askFacts(days, now, getCountdownEvents()), lang: en ? 'en' : 'zh', ...(said ? { history: said.history() } : {}) });
   const line = r?.out?.line || r?.out?.answer;
+  if (line) said?.add(question, line);
   if (line) return { line, show: (r.out.show || []).filter(x => days[x.day]?.length), days, ai: true };
   return { error: r?.error ? (ai.aiSays?.(r.error, r.left) || r.error) : en ? 'Your timetable doesn’t say. Try asking another way.' : '課表裡看不出來，換個問法試試。' };
 }
