@@ -579,8 +579,10 @@ function notifyClassSoon({ tag, name, meta, lead }) {
 // The week's classes, each as the break before it starts, for notices while the app
 // is closed (the Worker sends them: see the kit's schedulePush).
 // (The Worker keeps one list an app: 專注飛行's landing, src/flight.js, rides along with the classes.)
+// (學校公告's watch, src/school-news.js, rides along too.)
 let bookedClasses = null;
 let focusNotice = null;
+let newsNotice = null;
 function scheduleClassNotices(classes) {
   bookedClasses = classes;
   schedulePush(q, [
@@ -591,8 +593,15 @@ function scheduleClassNotices(classes) {
       tag: c.tag,
       kind: 'class'
     })),
-    ...(focusNotice ? [focusNotice] : [])
+    ...(focusNotice ? [focusNotice] : []),
+    ...(newsNotice ? [newsNotice] : [])
   ]);
+}
+// The school watched for new announcements, or null; booked again only when it changed.
+function setNewsNotice(item) {
+  if (JSON.stringify(item) === JSON.stringify(newsNotice)) return;
+  newsNotice = item;
+  if (bookedClasses) scheduleClassNotices(bookedClasses);
 }
 // { at, title, body, tag } or null; the classes as last booked go with it
 // (none booked yet: the dashboard's first booking takes it).
@@ -606,6 +615,7 @@ export {
   notifyClassSoon,
   scheduleClassNotices,
   setFocusNotice,
+  setNewsNotice,
   clearSyncInputFields,
   isSyncConfigured,
   pullSyncSnapshot,

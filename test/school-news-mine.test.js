@@ -1,6 +1,6 @@
 // 跟你有關 (Jay 12-03): the student's own 選課 in, other universities' events out (real titles, 12-07).
 import { describe, expect, it } from 'vitest';
-import { forMe, isRelay } from '../src/school-news.js';
+import { forMe, isRelay } from '#kit/class-news.mjs';
 
 describe('school news for this student', () => {
   it('keeps the grade’s course picking even when the AI called it a sign-up', () => {

@@ -3,7 +3,8 @@
 // for this student by grade.
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeSchool, normalizeTodo, normalizeTodos, todoEntry, todoOf, todosKept } from '../src/todos-data.js';
-import { cleanTitle, forMe, guessWho, isNight, isRelay, isSome, kindOf, openUrl, words } from '../src/school-news.js';
+import { cleanTitle, forMe, guessWho, isNight, isRelay, isSome } from '#kit/class-news.mjs';
+import { kindOf, openUrl, words } from '../src/school-news.js';
 import { normalizeSettingsData, encodeTransferData, decodeTransferData } from '../src/editor-backup.js';
 import { buildFixtureData } from './helpers/fixtureData.js';
 
