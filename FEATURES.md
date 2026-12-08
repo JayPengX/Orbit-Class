@@ -18,6 +18,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 待辦 on 今天, kept with the timetable — `src/todos.js`, `src/todos-data.js`: `renderTodos`, `openTodoSheet`, `todoEntry`
 - A to-do opens over 待辦's list, the list drawn again as it changes — `src/todos.js`: `openTodoSheet(x, { onSaved: draw })`
 - 學校公告摘要 (only the ones for this student) — `src/school-news.js`: `openSchoolPicker`, `renderSchoolNews`, `forMe`, `/class-news`
+- 學校公告 as a notice: the school watched with the Worker from the newest one the phone has, a tap opens them all (#news) — `src/school-news.js`, `src/sync.js`: `export function newsWatch`, `function setNewsNotice`, `const fromNotice`
 - 問我的課表 knows the countdowns still to come (name and days only) — `src/class-ask.js`: `askFacts`
 - 問我的課表 is a chat: each follow-up asked with this visit's earlier turns (Jay 12-07) — `src/class-ask.js`: `function threadOf`, `said?.add(question, line)`
 - Told, not only asked (Jay 11-14): 「開始專注飛行 50 分鐘」 in the AI box opens 專注飛行 on that length, 「加段考倒數 11/30」 offers the countdown to 套用; read by code (kit act.mjs), no AI call — `src/act.js`, `src/editor-nl-edit.js`: `readClassAct`, `startFocus`, `withCountdown`
