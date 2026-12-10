@@ -2801,7 +2801,7 @@ html[data-look='native'] #cx-days + .cx-today-cols.q-flow-laid {
   max-width: 40%;
   overflow: hidden;
   color: var(--q-label-2);
-  font: 500 var(--q-t-footnote, 13px) / 1.2 var(--q-font);
+  font: 500 13px/1.2 var(--q-font);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
