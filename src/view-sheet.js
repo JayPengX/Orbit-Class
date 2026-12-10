@@ -27,7 +27,9 @@ function show(lead, title, sub, body) {
   shown = kitUI.sheet({
     title,
     lead,
-    body: [sub ? el('p', 'cx-sheet-sub', sub) : null, box],
+    // (The teacher and room under the title, the kit's grey line: a bare paragraph was body-sized, Jay 12-11.)
+    subtitle: sub || '',
+    body: [box],
     cls: 'cx-kit-sheet',
     closeLabel: t('common.close'),
     onClose: () => {
