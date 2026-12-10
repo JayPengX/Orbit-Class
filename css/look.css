@@ -1219,7 +1219,7 @@ html[data-look='native'] .cx-way-card small {
 }
 .tr-card-words strong {
   color: var(--q-label);
-  font: 600 var(--q-t-headline);
+  font: 600 17px/22px var(--q-font);
 }
 .tr-card-words small {
   color: var(--q-label-2);
