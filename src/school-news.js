@@ -217,7 +217,8 @@ export async function openNewsSheet() {
   if (!sc) return openSchoolPicker();
   const body = el('div', 'cx-news-all');
   const note = el('div', 'cx-news-note');
-  const change = button('q-btn plain cx-news-school', () => (s.close(), openSchoolPicker()), L('換學校或年級', 'Change school or grade'));
+  // (A row under the list, as the Pass sheet's: never a lone accent-coloured link, Jay 12-11 "legacy".)
+  const change = el('div', 'q-rowcard cx-news-school', [button('q-ritem chevron', () => (s.close(), openSchoolPicker()), [tile('school', 'var(--q-green)'), el('span', 'q-ritem-text', [el('span', 'q-ritem-title', L('換學校或年級', 'Change school or grade'))])])]);
   const s = kitUI.sheet({ title: L('學校公告', 'School news'), subtitle: `${sc.name}${sc.grade ? ` · ${gradeName(sc.grade)}` : ''}`, body: [note, body, change], cls: 'cx-kit-sheet', detent: 'large', closeLabel: L('關閉', 'Close') });
   let tab = '';
   const ai = await import('#kit/ai.mjs').catch(() => null);
@@ -245,7 +246,7 @@ export async function openNewsSheet() {
       ['night', L(...KINDS.night.name), items.filter(isNight)]
     ].filter(([, , list]) => list.length);
     if (!groups.some(([id]) => id === tab)) tab = groups[0][0];
-    const tabs = el('div', 'q-chips q-texttabs cx-news-tabs', groups.map(([id, name, list]) => button(`q-chip${id === tab ? ' on' : ''}`, () => ((tab = id), fill(news)), `${name} ${list.length}`)));
+    const tabs = el('div', 'q-chips q-texttabs cx-news-tabs', groups.map(([id, name, list]) => button(`q-chip${id === tab ? ' on' : ''}`, () => ((tab = id), fill(news)), [name, el('small', '', String(list.length))])));
     const list = groups.find(([id]) => id === tab)[2];
     body.replaceChildren(tabs, el('div', 'q-rowcard', list.map(it => newsRow(it, now))));
     // (Its own row only: scrollIntoView moved the page up to the row too.)
@@ -334,12 +335,10 @@ export async function openSchoolPicker() {
   const remove = now ? button('q-btn tinted danger block', () => save(null), L('不看學校公告', 'Stop school news')) : null;
   const s = kitUI.sheet({
     title: L('學校公告', 'School news'),
-    body: [
-      el('p', 'cx-sheet-sub', L('只列跟你年級有關的公告。', 'Only the news for your grade.')),
-      kitUI.section(L('學校', 'School'), el('div', 'cx-school-find', [find, list, own]), { shd: true, cls: 'cx-sec' }),
-      kitUI.section(L('年級', 'Grade'), grades, { shd: true, cls: 'cx-sec' }),
-      remove
-    ],
+    // (A sheet's heads, as the Pass sheet's: small and grey, the line under the title; never a page's
+    // big section heads in a sheet, Jay 12-11 "legacy".)
+    subtitle: L('只列跟你年級有關的公告', 'Only the news for your grade'),
+    body: [el('h3', 'q-sheet-h', L('學校', 'School')), el('div', 'cx-school-find', [find, list, own]), el('h3', 'q-sheet-h', L('年級', 'Grade')), grades, remove],
     foot,
     cls: 'cx-kit-sheet',
     detent: 'large',

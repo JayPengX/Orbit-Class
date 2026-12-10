@@ -2887,6 +2887,13 @@ select.cx-input {
 .cx-news-tabs {
   margin: 0 -4px;
 }
+/* (Each tab's count beside its name, a quieter number on the same line, Jay 12-11.) */
+.cx-news-tabs > .q-chip > small {
+  margin-left: 4px;
+  color: var(--q-label-3);
+  font: 500 14px/1 var(--q-font);
+  font-variant-numeric: tabular-nums;
+}
 .cx-news-all > .q-rowcard {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2914,11 +2921,16 @@ select.cx-input {
   margin-top: 4px;
 }
 .cx-news-school {
-  display: block;
-  margin: var(--q-s-3, 12px) auto 0;
+  margin-top: var(--q-s-5, 24px);
 }
 .cx-news-all .q-rowcard[hidden] {
   display: none;
+}
+/* A sheet's line before its content (調課's 先選一節): grey, a size under the rows, never body text. */
+.cx-sheet-sub {
+  margin: 0 4px var(--q-s-3, 12px);
+  color: var(--q-label-2);
+  font: var(--q-t-subhead);
 }
 .cx-school-find {
   display: grid;
