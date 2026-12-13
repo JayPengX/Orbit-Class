@@ -5,21 +5,18 @@
 // very same copy" as a read does: B's identical copy was set aside, with
 // 「別處有較新的版本」 and 用我的.
 import { beforeAll, expect, it, vi } from 'vitest';
+import { passSession, orbitKit, fingerprint } from './helpers/passSession.js';
 import { loadApp } from './helpers/loadApp.js';
 import { buildFixtureData, seedLocalStorage } from './helpers/fixtureData.js';
 const calls = [];
 const toasts = [];
-const session = {
-  pass: 'ABCDE23456', wallet: { settings: {} }, active: false, handlers: {}, payload: null, inbox: [],
-  on(n, f) { this.handlers[n] = f; return this; },
-  async start() { await new Promise(r => setTimeout(r, 20)); this.active = true; return { payload: this.payload, inbox: this.inbox }; },
-  async read() { calls.push(['read']); return { payload: this.payload, inbox: this.inbox }; },
-  async write(b) { calls.push(['write', b]); if (b.payload) this.payload = b.payload; return {}; },
-  async op() { return {}; }, async dropInbox() {}, async ensureToken() { return 'T'; }
-};
-vi.mock('#kit/orbit.mjs', () => ({ orbitSession: () => session, storedAccount: () => 'account', schedulePush() {}, accountSheet() {}, errorText: e => e.message, detectLang: () => 'zh', notify() {}, tabBar: () => ({ select() {} }), topActions() {}, onScreen() {}, API: '' }));
+const session = passSession(calls);
+Object.assign(session, {
+  active: false,
+  async start() { await new Promise(r => setTimeout(r, 20)); this.active = true; return { payload: this.payload, inbox: this.inbox }; }
+});
+vi.mock('#kit/orbit.mjs', () => orbitKit(session));
 vi.mock('#kit/ui.mjs', async orig => ({ ...(await orig()), toast: (text, o) => (toasts.push([text, o?.action?.label]), null) }));
-const fingerprint = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return `${(h >>> 0).toString(36)}:${text.length}`; };
 let sync, backup, state;
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
