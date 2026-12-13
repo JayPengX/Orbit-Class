@@ -4,18 +4,13 @@
 // then wrote the older copy over the newer one: the other device's edit gone,
 // nothing set aside. Now the newer copy waits, and 套用 meets it as a conflict.
 import { beforeAll, expect, it, vi } from 'vitest';
+import { passSession, orbitKit } from './helpers/passSession.js';
 import { loadApp } from './helpers/loadApp.js';
 import { buildFixtureData, seedLocalStorage } from './helpers/fixtureData.js';
 const calls = [];
-const session = {
-  pass: 'ABCDE23456', wallet: { settings: {} }, active: true, handlers: {}, payload: null, inbox: [],
-  on(n, f) { this.handlers[n] = f; return this; },
-  async start() { return { payload: this.payload, inbox: this.inbox }; },
-  async read() { return { payload: this.payload, inbox: this.inbox }; },
-  async write(b) { calls.push(['write', b]); if (b.payload) this.payload = b.payload; return {}; },
-  async op() { return {}; }, async dropInbox() {}, async ensureToken() { return 'T'; }
-};
-vi.mock('#kit/orbit.mjs', () => ({ orbitSession: () => session, storedAccount: () => 'account', schedulePush() {}, accountSheet() {}, errorText: e => e.message, detectLang: () => 'zh', notify() {}, tabBar: () => ({ select() {} }), topActions() {}, onScreen() {}, API: '' }));
+const session = passSession(calls);
+Object.assign(session, { async start() { return { payload: this.payload, inbox: this.inbox }; } });
+vi.mock('#kit/orbit.mjs', () => orbitKit(session));
 let sync, backup, state;
 beforeAll(async () => {
   seedLocalStorage();

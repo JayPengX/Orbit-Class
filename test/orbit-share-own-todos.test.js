@@ -3,20 +3,16 @@
 // replaced the classmate's own 待辦 and school with the sharer's. Now the
 // timetable alone goes, and the classmate's own 待辦 and school stay.
 import { beforeAll, expect, it, vi } from 'vitest';
+import { passSession, orbitKit } from './helpers/passSession.js';
 import { loadApp } from './helpers/loadApp.js';
 import { buildFixtureData, seedLocalStorage } from './helpers/fixtureData.js';
 const ops = [];
 let sharerPayload = '';
-const session = {
-  pass: 'ABCDE23456', wallet: { settings: {} }, active: true, handlers: {}, payload: null, inbox: [],
-  on(n, f) { this.handlers[n] = f; return this; },
-  async start() { return { payload: this.payload, inbox: this.inbox }; },
-  async read() { return { payload: this.payload, inbox: this.inbox }; },
-  async write(b) { if (b.payload) this.payload = b.payload; return {}; },
-  async op(name, body) { ops.push([name, body]); if (name === 'share-create') return { key: 'KEY23456', exp: Date.now() + 86400000 }; if (name === 'share-redeem') return { payload: sharerPayload, own: false }; return {}; },
-  async dropInbox() {}, async ensureToken() { return 'T'; }
-};
-vi.mock('#kit/orbit.mjs', () => ({ orbitSession: () => session, storedAccount: () => 'account', schedulePush() {}, accountSheet() {}, errorText: e => e.message, detectLang: () => 'zh', notify() {}, tabBar: () => ({ select() {} }), topActions() {}, onScreen() {}, API: '' }));
+const session = passSession();
+Object.assign(session, {
+  async op(name, body) { ops.push([name, body]); if (name === 'share-create') return { key: 'KEY23456', exp: Date.now() + 86400000 }; if (name === 'share-redeem') return { payload: sharerPayload, own: false }; return {}; }
+});
+vi.mock('#kit/orbit.mjs', () => orbitKit(session));
 let sync, backup, state;
 const mineTodo = { id: 'mine1', kind: 'hw', subject: '英文', text: '我自己的英文作業', due: '', done: false };
 const theirTodo = { id: 'theirs1', kind: 'do', subject: '', text: '分享者的私事：繳補習費', due: '', done: false };
