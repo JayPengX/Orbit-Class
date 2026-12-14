@@ -5,11 +5,11 @@
 // applied by schedule.js classesOnDate wherever a date's classes are read
 // (今天, 課表, the card, the notices). Made from a class's sheet (調課) or
 // 課表's 新增調課, in one sheet: the period, then the one it swaps with;
-// undone from the class's sheet or 課表's list (src/view-week.js). Swaps whose days are over
-// leave the list at the next change.
+// undone from the class's sheet or 課表's list (src/view-week.js). Any day from two weeks back
+// (data.js swapsFrom); a swap leaves the list at the next change once both its days are older.
 import * as kit from '#kit/orbit.mjs';
 import { WEEKDAY_LABELS } from './constants.js';
-import { normalizeClassSwaps, saveData, swapsNotOver } from './data.js';
+import { normalizeClassSwaps, saveData, swapsFrom, swapsKept } from './data.js';
 import { holidayOn } from './holidays.js';
 import { dateFromKey, dateKey } from './dates.js';
 import { getWeekType, processSplitName, slotClass } from './schedule.js';
@@ -44,7 +44,7 @@ function swapOf(slot) {
 }
 
 function store(next) {
-  state.applicationData.classSwaps = normalizeClassSwaps(swapsNotOver(next, todayKey()));
+  state.applicationData.classSwaps = normalizeClassSwaps(swapsKept(next, todayKey()));
   saveData(state.applicationData);
   pushSyncSnapshot();
   state.lastListKey = '';
@@ -118,7 +118,7 @@ function openSwapSheet(from = null) {
   input.addEventListener('change', event => {
     const value = event.target.value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
-    shownDate = value < todayKey() ? todayKey() : value;
+    shownDate = value < swapsFrom(todayKey()) ? swapsFrom(todayKey()) : value;
     drawSheet();
   });
   const row = box('label', 'cx-field-row swap-date', [box('span', '', t('swap.dateLabel')), input]);
@@ -139,7 +139,7 @@ function drawSheet() {
   const chosen = document.getElementById('swap-first');
   if (!sub || !input || !box) return;
   sub.textContent = first ? t('swap.pickSecond') : t('swap.pickFirst');
-  input.min = todayKey();
+  input.min = swapsFrom(todayKey());
   input.value = shownDate;
   // The period picked first, a tap away from picking again.
   if (chosen) {

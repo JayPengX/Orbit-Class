@@ -17,7 +17,7 @@ export default {
   'nlEdit.swapNoneThere': '那天沒有調課',
   'nlEdit.swapNoPeriod': '沒有這一節',
   'nlEdit.swapSame': '兩邊是同一節',
-  'nlEdit.swapPast': '那天已經過了',
+  'nlEdit.swapPast': '調課最早到兩週前',
   'nlEdit.swapTaken': '其中一節已經調過課，先取消那筆',
   'nlEdit.notConfigured': 'AI 課表編輯功能尚未設定，請聯絡課表管理者。',
   'nlEdit.offline': '連上網路後才能用一句話改。',

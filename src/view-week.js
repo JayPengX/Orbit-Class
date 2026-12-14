@@ -9,7 +9,7 @@ import * as kit from '#kit/orbit.mjs';
 import * as kitUI from '#kit/ui.mjs';
 import { WEEKDAY_LABELS } from './constants.js';
 import { state } from './state.js';
-import { breakLabel, swapsNotOver } from './data.js';
+import { breakLabel, swapsKept } from './data.js';
 import { dateKey, parseTime } from './dates.js';
 import { classesOn, getWeekType, processSplitName } from './schedule.js';
 import { holidayOn } from './holidays.js';
@@ -164,7 +164,7 @@ function bellGap(bells, p) {
 const weekName = ({ monday, week }) => `${week === '單' ? t('week.odd') : t('week.even')} ${monday.getMonth() + 1}/${monday.getDate()}`;
 const noTimetable = () => kitUI.empty({ icon: 'calendar', title: t('dashboard.noTimetable'), body: t('dashboard.noTimetableBody'), action: { label: t('dashboard.addTimetable'), onTap: () => showOnboardingPrompt({ force: true }) } });
 
-// 調課's section: the swaps still to come, then 新增調課.
+// 調課's section: the swaps kept (any from two weeks back on), then 新增調課.
 let swapsDrawn = '';
 function drawSwaps() {
   const box = $('cx-swaps');
@@ -174,7 +174,7 @@ function drawSwaps() {
     const m = /^(.*?)\s+((?:第|P)\s?\d.*)$/.exec(text);
     return el('small', '', m ? [el('span', '', m[1]), ' ', el('span', '', m[2])] : text);
   };
-  const coming = swapsNotOver(state.applicationData.classSwaps || [], dateKey(new Date()));
+  const coming = swapsKept(state.applicationData.classSwaps || [], dateKey(new Date()));
   const key = `${JSON.stringify(coming)}|${t('swap.section')}`;
   if (key === swapsDrawn && box.childElementCount) return;
   swapsDrawn = key;

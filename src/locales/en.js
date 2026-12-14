@@ -18,7 +18,7 @@ export default {
   'nlEdit.swapNoneThere': 'No swap on that day',
   'nlEdit.swapNoPeriod': 'No such period',
   'nlEdit.swapSame': 'Both sides are the same period',
-  'nlEdit.swapPast': 'That day has passed',
+  'nlEdit.swapPast': 'Swaps go back two weeks at most',
   'nlEdit.swapTaken': 'One of those periods is already swapped; cancel that one first',
   'nlEdit.notConfigured':
     'AI timetable editing has not been set up yet. Please contact your timetable administrator.',

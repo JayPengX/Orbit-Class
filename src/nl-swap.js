@@ -13,6 +13,7 @@
 // the weekly timetable's, left to nl-edit-local.js. Returns null when the
 // instruction isn't a 調課, { error } when it is but can't be done, else
 // { swaps } (the complete new list).
+import { swapsFrom } from './data.js';
 import { dateKey } from './dates.js';
 import { t } from './strings.js';
 
@@ -52,7 +53,7 @@ function tokens(text, now) {
       const monday = atDay(now, -((today + 6) % 7));
       const inWeek = d => (d === 0 ? 6 : d - 1);
       let date;
-      // (昨天 and 上週 too: a day gone by is named so it can be said it's past, never taken as today or a coming one.)
+      // (昨天 and 上週 too: a day gone by is that day, never taken as today or a coming one.)
       if (m[2] && /下/.test(m[2])) date = atDay(monday, 7 + inWeek(want));
       else if (m[2] && /上/.test(m[2])) date = atDay(monday, -7 + inWeek(want));
       else if (m[2]) date = atDay(monday, inWeek(want));
@@ -104,7 +105,7 @@ export function parseSwapEdit(rawText, current, now = new Date()) {
   const b = { date: dateKey(sides[1].date || first), p: sides[1].p };
   if (![a, b].every(s => Number.isInteger(s.p) && s.p >= 0 && s.p < periods)) return { error: t('nlEdit.swapNoPeriod') };
   if (key(a) === key(b)) return { error: t('nlEdit.swapSame') };
-  if (a.date < dateKey(now) || b.date < dateKey(now)) return { error: t('nlEdit.swapPast') };
+  if (a.date < swapsFrom(dateKey(now)) || b.date < swapsFrom(dateKey(now))) return { error: t('nlEdit.swapPast') };
   const taken = swaps.find(s => [s.a, s.b].some(side => key(side) === key(a) || key(side) === key(b)));
   if (taken) return { error: t('nlEdit.swapTaken') };
   return { swaps: [...swaps, { a, b }] };
