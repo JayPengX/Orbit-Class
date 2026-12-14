@@ -3,7 +3,7 @@
 // src/ module may be assumed ready yet when this one's top-level code runs
 // (see state.js's comment on the circular-import TDZ this ran into).
 import { normalizeProAccent, normalizeProSecondary, normalizeStyleSlots } from './appearance.js';
-import { dateKey, isRealDate, timeToMinutes } from './dates.js';
+import { dateFromKey, dateKey, isRealDate, timeToMinutes } from './dates.js';
 import {
   DEFAULT_STYLE_PRIMARY,
   DEFAULT_STYLE_SECONDARY,
@@ -305,7 +305,6 @@ function sortPeriodsByTime({ bellTimes, weeklySchedule, classSwaps }) {
     classSwaps: (classSwaps || []).map(({ a, b }) => ({ a: move(a), b: move(b) }))
   };
 }
-// The swaps with a day still to come (today counts).
 // A subject's picked icon by its name: { 國文: 'feather' } (keys of src/subjects.js's icons).
 function normalizeSubjectIcons(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
@@ -316,8 +315,17 @@ function normalizeSubjectColors(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([name, key]) => String(name).trim() && /^[a-z]{3,12}$/.test(String(key))).map(([name, key]) => [String(name).trim(), String(key)]));
 }
-function swapsNotOver(swaps, today) {
-  return (swaps || []).filter(s => s.a.date >= today || s.b.date >= today);
+// 調課 reaches back two weeks (Jay 12-14: "be able to go before the current day"): a swap made
+// for days gone by (last Friday's class paid back today) is kept, shown and undone like any, and
+// leaves once both its days are older than that.
+const SWAP_BACK_DAYS = 14;
+function swapsFrom(today) {
+  const day = dateFromKey(today);
+  return dateKey(new Date(day.getFullYear(), day.getMonth(), day.getDate() - SWAP_BACK_DAYS));
+}
+function swapsKept(swaps, today) {
+  const from = swapsFrom(today);
+  return (swaps || []).filter(s => s.a.date >= from || s.b.date >= from);
 }
 const ORBIT_APP_ID = 'Orbit_Color';
 const ORBIT_STORAGE_SCHEMA = 'r8N3wL0yS5qM9uV7';
@@ -525,6 +533,7 @@ export {
   sanitizeBreakTimes,
   saveData,
   sortPeriodsByTime,
-  swapsNotOver,
+  swapsFrom,
+  swapsKept,
   validateTimeIntervals
 };

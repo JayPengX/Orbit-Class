@@ -3,7 +3,7 @@ import { loadApp } from './helpers/loadApp.js';
 import { state } from '../src/state.js';
 import { buildSchedule, classesOnDate, getWeekType } from '../src/schedule.js';
 import { dateFromKey } from '../src/dates.js';
-import { normalizeClassSwaps, remapClassSwaps, swapsNotOver } from '../src/data.js';
+import { normalizeClassSwaps, remapClassSwaps, swapsFrom, swapsKept } from '../src/data.js';
 import { applyEditorSettingsData, decodeTransferData, encodeTransferData, normalizeSettingsData } from '../src/editor-backup.js';
 import { computeDashboardViewModel, heroView } from '../src/schedule-calc.js';
 import { addSwap, openSwapSheet, removeSwap, swapOf } from '../src/swap.js';
@@ -56,12 +56,16 @@ describe('normalizeClassSwaps', () => {
     expect(out).toEqual([{ a: { date: MON, p: 0 }, b: { date: NEXT_THU, p: 1 } }]);
   });
 
-  it('swapsNotOver keeps a swap while either of its days is still to come', () => {
+  it('swapsKept keeps a swap while either of its days is within two weeks back (Jay 12-14: 調課 before today)', () => {
     const swaps = [
       { a: { date: '2030-01-01', p: 0 }, b: { date: '2030-01-02', p: 0 } },
-      { a: { date: '2030-01-01', p: 1 }, b: { date: '2030-01-20', p: 1 } }
+      { a: { date: '2030-01-01', p: 1 }, b: { date: '2030-01-20', p: 1 } },
+      { a: { date: '2030-01-12', p: 2 }, b: { date: '2030-01-13', p: 2 } }
     ];
-    expect(swapsNotOver(swaps, '2030-01-05')).toEqual([swaps[1]]);
+    expect(swapsFrom('2030-01-20')).toBe('2030-01-06');
+    expect(swapsFrom('2030-03-05')).toBe('2030-02-19');
+    expect(swapsKept(swaps, '2030-01-20')).toEqual([swaps[1], swaps[2]]);
+    expect(swapsKept(swaps, '2030-01-05')).toEqual(swaps);
   });
 
   it('travels with the timetable (the pass copy) and survives an older copy without it', async () => {
