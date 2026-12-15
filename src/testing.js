@@ -1,6 +1,6 @@
 // ---- src/testing.js ----
 // Orbit Class's own switches in the kit's 測試工具 (hidden until unlocked:
-// Orbit Pass › seven taps on 除錯紀錄). Read where they act as
+// Orbit Pass › seven taps on 一般). Read where they act as
 // globalThis.ORBIT_TEST?.flags?.<name>; the kit's clock, place and network
 // switches work here as everywhere.
 //   classOff: today has no classes (holiday), all day (typhoon) or from 12:00
