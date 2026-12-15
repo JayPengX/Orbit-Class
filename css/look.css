@@ -1374,3 +1374,10 @@ html[data-look='native'].q-wide .nv-now:not(:has(> .nv-line, > .nv-end)) > * {
 html.q-tabrail .cx-page {
   padding-top: 12px;
 }
+
+/* Clock updates keep the remaining time and the next period aligned. */
+.nv-time, .cx-fl-mini-time, .cx-cl-time { font-variant-numeric: tabular-nums; }
+html[data-look='native'] .nv-stop.is-now .nv-dot {
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 14%, transparent);
+}
+.cx-tl-cell:focus-visible { outline: 2px solid var(--q-accent); outline-offset: -2px; }
