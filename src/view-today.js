@@ -254,6 +254,15 @@ export function renderTodayList({ week, through, curDay, now }) {
   const none = !Object.values(state.runtimeSchedule || {}).some(r => (r || []).length);
   drawDays(none ? null : date, now);
   const items = none ? [] : dayCards(rows, week, { date, from: isToday && !over ? through + 1 : 0, over });
+  if (isToday && !over && !none && items.length) {
+    const next = rows[through + 1];
+    const minutes = next && Math.ceil((parseTime(next.s) * 60 - secs) / 60);
+    if (minutes > 0 && minutes <= 60) {
+      const label = document.documentElement.lang.startsWith('en') ? `In ${minutes} min` : `${minutes} 分後`;
+      items[0].querySelector('.cx-cl-words')?.prepend(el('small','cx-next-in',label));
+      items[0].classList.add('cx-next-up');
+    }
+  }
   if (none) items.push(kitUI.empty({ icon: 'calendar', title: t('dashboard.noTimetable'), body: t('dashboard.noTimetableBody'), action: { label: t('dashboard.addTimetable'), onTap: () => showOnboardingPrompt({ force: true }) } }));
   else if (!rows.length) items.push(emptyDay(holiday));
   // Today's all on the card already: said so, the strip's day still under its head.
