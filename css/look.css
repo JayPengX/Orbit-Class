@@ -1392,3 +1392,10 @@ html[data-look='native'] .nv-now .nv-big { font-variant-numeric: tabular-nums; l
 html[data-look='native'] .cx-cl-block { box-shadow: inset 0 1px #ffffff38,0 6px 12px -10px var(--subject); }
 html[data-look='native'] .cx-cl-when { font-variant-numeric: tabular-nums; }
 html[data-look='native'] .cx-cl-block:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 2px; }
+
+
+html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
+  background:linear-gradient(105deg,color-mix(in srgb,var(--subject) 19%,var(--q-surface)),var(--q-surface));
+  box-shadow:inset 3px 0 0 var(--subject),var(--a-depth);
+}
+.cx-next-in { display:block; font:600 13px/18px var(--q-font); margin-block-end:4px; color:var(--q-label-2); }

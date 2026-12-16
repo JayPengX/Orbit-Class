@@ -79,3 +79,7 @@ there (the sim, the welcome card, `classOff` today off, `flightFail` / `flightNo
 | Class times or the notice rule | `classStartingSoon`, `schedulePush`, holidays |
 | `/gemini`, `/nl-edit` | Orbit-Core's `worker.js`; `normalizeAIOutput` reads old and new shapes |
 | `class-news` | Orbit-Core's `ai-features.js` (prompts, checks), `ai-fixtures.js` (tried with `build.yml` ai-try), `class-news.js` (the school readers) |
+
+## Adaptive preview
+
+Show minutes to the first upcoming class on the current day when it starts within an hour.
