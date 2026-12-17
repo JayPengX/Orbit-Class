@@ -71,7 +71,7 @@ kitUI.daySwipe(document.getElementById('panel-today'), dir => {
   if (window.MANUALLY_TEST) return false;
   const now = new Date();
   const d = kitUI.dayStep(schoolDays(now), dateKey(state.viewDate || dateOfDay(state.viewDay, now)), dir);
-  return Boolean(d && (pickDay(d), true));
+  return Boolean(d && (kitUI.preserveScrollPosition(document.scrollingElement, () => pickDay(d)), true));
 });
 weekSwipe(document.getElementById('panel-week'));
 const start = location.hash.slice(1);
