@@ -1433,3 +1433,44 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   background: var(--nv-card);
   box-shadow: none;
 }
+
+/* The day's classes under the countdown: a row of solid subject blocks, the
+   name in each, not dots on a line (Jay 12-17: "abandon the line design or
+   dot"). Done ones fade; now has a ring; lunch is a wider gap. */
+:root[data-app][data-look] .nv-line { gap: 0; align-items: stretch; }
+:root[data-app][data-look] .nv-seg { flex: 0 0 4px; min-width: 4px; height: auto; margin: 0; background: none; }
+:root[data-app][data-look] .nv-seg.is-long { flex: 0 0 12px; background: none; }
+:root[data-app][data-look] .nv-stop {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--subject) 74%, #000000);
+}
+:root[data-app][data-look] .nv-dot { display: none; }
+:root[data-app][data-look] .nv-stop small,
+:root[data-app][data-look] :is(.nv-stop.is-done, .nv-stop.is-ahead) small {
+  overflow: hidden;
+  max-width: 100%;
+  color: #ffffff;
+  font: 700 12px/14px var(--q-font);
+  text-overflow: clip;
+}
+:root[data-app][data-look] .nv-stop.is-done { opacity: 0.35; }
+:root[data-app][data-look] .nv-stop.is-now {
+  background: var(--subject);
+  outline: 2.5px solid var(--q-label);
+  outline-offset: 2px;
+}
+/* The countdown's figures heavy, as Weather's temperature. */
+:root[data-app][data-look] .nv-big b { font-weight: 700; letter-spacing: -0.05em; }
+:root[data-app][data-look] .nv-until b { font-weight: 700; }
+@media (max-width: 359px) {
+  :root[data-app][data-look] .nv-big b { font-size: 38px; line-height: 42px; }
+  :root[data-app][data-look] .nv-until b { font-size: 17px; }
+  :root[data-app][data-look] .nv-stop small { font-size: 11px; }
+  :root[data-app][data-look] .nv-end { font-size: 13px; letter-spacing: -0.01em; }
+}
