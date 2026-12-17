@@ -102,7 +102,8 @@ function drawGrid(monday, now) {
     grid.append(at(el('span', 'cx-tl-row', [el('b', 'cx-tl-num', String(p + 1)), el('small', '', bells[p]?.[0] || '')]), rowOf[p], 1));
     cols.forEach((c, ci) => {
       const item = c.rows.find(x => x.p === p);
-      if (!item) return void grid.append(at(el('span', `cx-tl-cell is-empty${c.holiday ? ' is-off' : ''}`), rowOf[p], ci + 2));
+      // (A day off has no cells: one block across it names the day.)
+      if (!item) return void (c.holiday && !c.rows.length ? null : grid.append(at(el('span', 'cx-tl-cell is-empty'), rowOf[p], ci + 2)));
       const name = nameOf(c, item);
       const label = short.get(name) || name;
       const isToday = ci === todayCol;
@@ -133,17 +134,32 @@ function drawGrid(monday, now) {
     const gap = p < periods - 1 && bellGap(bells, p);
     if (gap) grid.append(Object.assign(at(el('span', 'cx-tl-gap', gap.name ? [el('small', '', `${gap.start} ${gap.name}`)] : null), rowOf[p] + 1, 1), { style: `grid-row: ${rowOf[p] + 1}; grid-column: 1 / -1` }));
   }
-  // A holiday's column says which: days in a row off for the same reason
-  // (寒假's week) once: 週一至五 寒假.
+  // A day off is one block down its column, its name in it (Jay 12-17: not a column of empty
+  // slots and a tag under the week); days in a row off for the same reason (寒假's week) one block
+  // across them. Lunch's band still crosses it, so the block is cut there.
   const runs = [];
   cols.forEach((c, i) => {
-    if (!c.holiday) return;
+    if (!c.holiday || c.rows.length) return;
     const run = runs.at(-1);
-    if (run && run.last === i - 1 && run.zh === c.holiday.zh) (run.last = i), (run.to = c.d);
-    else runs.push({ zh: c.holiday.zh, en: c.holiday.en || c.holiday.zh, from: c.d, to: c.d, last: i });
+    if (run && run.last === i - 1 && run.zh === c.holiday.zh) run.last = i;
+    else runs.push({ zh: c.holiday.zh, en: c.holiday.en || c.holiday.zh, first: i, last: i });
   });
-  const offDays = r => (r.to === r.from ? t('tools.offDay', { d: t(`tools.day${r.from}`) }) : t('tools.offDays', { from: t(`tools.day${r.from}`), to: t(`tools.day${r.to}`) }));
-  const foot = runs.length ? el('div', 'cx-tl-offs', runs.map(r => el('span', 'q-tag red', `${offDays(r)} ${t('dashboard.holidayTitle', r)}`))) : null;
+  const parts = [];
+  for (let p = 0; p < periods; p += 1) {
+    if (p && rowOf[p] === rowOf[p - 1] + 1) parts.at(-1).to = rowOf[p];
+    else parts.push({ from: rowOf[p], to: rowOf[p] });
+  }
+  for (const run of runs) {
+    const wide = run.last > run.first;
+    parts.forEach((part, i) => {
+      const name = t('dashboard.holidayTitle', run);
+      const kind = wide ? ' is-wide' : /^[ -~]+$/.test(name) ? ' is-latin' : ' is-stack';
+      const off = el('span', `cx-tl-off${kind}`, i ? null : [el('b', '', name)]);
+      off.style.gridRow = `${part.from} / ${part.to + 1}`;
+      off.style.gridColumn = `${run.first + 2} / ${run.last + 3}`;
+      grid.append(off);
+    });
+  }
   if (!periods) return null;
   // A long Latin name wraps by word; what still won't fit shrinks.
   // (An English subject, one word that can't wrap, down to 8.5 px: Chemistry and Geography were cut at 10 in an iPad's cell.)
@@ -151,7 +167,7 @@ function drawGrid(monday, now) {
     fitText(grid.querySelectorAll('.cx-tl-cell:is(.is-four, .is-long):not([hidden])'), 10);
     fitText(grid.querySelectorAll('.cx-tl-cell.is-latin:not([hidden])'), 8.5);
   });
-  return [grid, foot].filter(Boolean);
+  return [grid];
 }
 // The break of 30 minutes or more between period p and the next, by the bells (and its name from 特殊時段).
 function bellGap(bells, p) {
@@ -179,8 +195,10 @@ function drawSwaps() {
   if (key === swapsDrawn && box.childElementCount) return;
   swapsDrawn = key;
   const swapTile = () => tile('swap', 'var(--q-orange)');
+  const short = shortNames(coming.flatMap(swap => [nameAt(swap.a), nameAt(swap.b)]));
   const rows = coming.map(swap => {
-    const sides = el('span', 'q-ritem-text cx-swap-sides', [swap.a, swap.b].map(side => el('span', 'cx-swap-side', [el('b', '', nameAt(side)), slotSmall(slotText(side))])));
+    // (Each side on a line of its own: the name as the week grid shows it, then when.)
+    const sides = el('span', 'q-ritem-text cx-swap-sides', [swap.a, swap.b].map(side => el('span', 'cx-swap-side', [el('b', '', short.get(nameAt(side)) || nameAt(side)), slotSmall(slotText(side))])));
     return button('q-ritem cx-swap', () => undoSwap(swap), [swapTile(), sides]);
   });
   rows.push(row({ cls: 'cx-way is-swap', icon: swapTile(), title: t('swap.add'), onClick: () => openSwapSheet() }));

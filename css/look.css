@@ -186,14 +186,13 @@ html[data-look='native'] .nv-seg {
 html[data-look='native'] .nv-seg.is-done {
   background: color-mix(in srgb, var(--q-label) 40%, transparent);
 }
-/* (Lunch, or any long break: the gap twice as long, dashed.) */
+/* (Lunch, or any long break: the gap twice as long, fainter.) */
 html[data-look='native'] .nv-seg.is-long {
   flex-grow: 2.4;
-  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px);
-  color: var(--q-fill-1, rgba(120, 120, 128, 0.5));
+  background: var(--q-fill-3, rgba(120, 120, 128, 0.2));
 }
 html[data-look='native'] .nv-seg.is-long.is-done {
-  color: color-mix(in srgb, var(--q-label) 40%, transparent);
+  background: color-mix(in srgb, var(--q-label) 22%, transparent);
 }
 html[data-look='native'] .nv-stop {
   display: grid;
@@ -433,7 +432,7 @@ html[data-look='native'] .cx-cl-sub {
 html[data-look='native'] .cx-cl.is-over {
   opacity: 0.45;
 }
-/* A named break (lunch): its time, then a dashed line with its cup and name. */
+/* A named break (lunch): its time, then a flat band with its cup and name. */
 html[data-look='native'] .cx-cl.is-break {
   align-items: center;
   min-height: 28px;
@@ -452,13 +451,10 @@ html[data-look='native'] .cx-cl-gap {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 0 6px;
-}
-html[data-look='native'] .cx-cl-gap::after {
-  content: '';
-  flex: 1;
-  min-width: 16px;
-  border-top: 1px dashed var(--q-sep-opaque, var(--q-sep));
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--q-fill-4, rgba(120, 120, 128, 0.1));
 }
 html[data-look='native'] .cx-cl-gap .cx-cl-icon {
   width: 22px;
@@ -595,55 +591,72 @@ html[data-look='native'][data-look='native'] .cx-tl-cell.is-latin {
 html[data-look='native'][data-look='native'] .cx-tl-cell.is-block {
   font-size: 16px;
 }
+/* (Four characters stay one word on one line, 西班牙語 not 西班/牙語: what won't fit shrinks.) */
 html[data-look='native'][data-look='native'] .cx-tl-cell.is-block.is-four {
-  padding: 0 6px;
+  padding: 0 4px;
   font-size: 14px;
-  line-height: 18px;
-  white-space: normal;
-  text-wrap: balance;
 }
+/* (The class on now: its colour at full strength, no ring.) */
 html[data-look='native'][data-look='native'] .cx-tl-cell.is-now {
   z-index: 2;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--subject) 95%, #ffffff), color-mix(in srgb, var(--subject) 78%, var(--nv-deep)));
+  background: var(--subject);
   box-shadow: none;
-  outline: 2px solid var(--q-accent);
-  outline-offset: 2px;
 }
 html[data-look='native'][data-look='native'] .cx-tl-cell.is-swap:not(.is-now) {
   box-shadow: inset 0 0 0 1.5px var(--q-orange);
 }
+/* A free period: a faint slot, nothing in it. */
 html[data-look='native'][data-look='native'] .cx-tl-cell.is-empty {
-  background: none;
+  background: var(--q-fill-4, rgba(120, 120, 128, 0.1));
   box-shadow: none;
   cursor: default;
 }
-html[data-look='native'] .cx-tl-cell.is-empty::after {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--q-fill-2, rgba(120, 120, 128, 0.32));
-}
-html[data-look='native'] .cx-tl-cell.is-empty.is-off::after {
-  display: none;
-}
+/* A long break (lunch): a flat band across the week, its time and name in it. */
 html[data-look='native'] .cx-tl-gap {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 18px;
-  padding-left: 42px;
-}
-html[data-look='native'] .cx-tl-gap::after {
-  content: '';
-  flex: 1;
-  border-top: 1px dashed var(--q-sep-opaque, var(--q-sep));
+  min-height: 22px;
+  margin: 2px 0;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--q-fill-4, rgba(120, 120, 128, 0.1));
 }
 html[data-look='native'] .cx-tl-gap small {
-  color: var(--q-label-3);
-  font: 500 11px/14px var(--q-font);
+  color: var(--q-label-2);
+  font: 600 12px/16px var(--q-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+/* A day off: one block down its column (across its days for a week off), its name in it. */
+html[data-look='native'] .cx-tl-off {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--q-red) 22%, var(--q-surface));
+  color: var(--q-red);
+}
+html[data-look='native'] .cx-tl-off b {
+  padding: 0 6px;
+  font: 800 17px/21px var(--q-font);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* (One day's Chinese name: a character a line, down the column, as a sign hangs.) */
+html[data-look='native'] .cx-tl-off.is-stack b {
+  width: 1em;
+  padding: 0;
+  font-size: 18px;
+  line-height: 23px;
+  word-break: break-all;
+}
+html[data-look='native'] .cx-tl-off.is-latin b {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 15px;
 }
 /* (Light: the blocks a pale wash of their colour, the names in a deep shade of it.) */
 @media (prefers-color-scheme: light) {
@@ -698,17 +711,8 @@ html[data-look='native'][data-look='native'] .cx-mini-cell:not(.is-empty) {
   outline: 0;
 }
 html[data-look='native'][data-look='native'] .cx-mini-cell.is-empty {
-  display: grid;
-  place-items: center;
-  background: none;
+  background: var(--q-fill-4, rgba(120, 120, 128, 0.1));
   box-shadow: none;
-}
-html[data-look='native'] .cx-mini-cell.is-empty::after {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--q-fill-2, rgba(120, 120, 128, 0.32));
 }
 html[data-look='native'] .cx-mini-day.is-today {
   color: var(--q-accent);
@@ -912,8 +916,8 @@ html[data-look='native'] .occ-day {
   box-shadow: inset 0 0 0 0.5px var(--nv-edge);
 }
 html[data-look='native'] .cx-occ .occ-day:not(.is-off) {
-  background: color-mix(in srgb, var(--subject, var(--q-accent)) 16%, transparent);
-  box-shadow: inset 0 3px 0 var(--subject, var(--q-accent));
+  background: color-mix(in srgb, var(--subject, var(--q-accent)) 26%, transparent);
+  box-shadow: none;
 }
 html[data-look='native'] .cx-occ .occ-day:not(.is-off) .occ-day-period {
   color: var(--q-label);
@@ -1408,6 +1412,9 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   background: color-mix(in srgb, var(--subject) 74%, #000000);
   color: #ffffff;
   box-shadow: none;
+}
+:root[data-app][data-look][data-look][data-look] .cx-tl-cell.is-now {
+  background: var(--subject);
 }
 :root[data-app][data-look][data-look][data-look] .cx-cl-block :is(.cx-cl-sub, .cx-cl-icon, .cx-cl-icon svg) {
   color: rgba(255, 255, 255, 0.8);
