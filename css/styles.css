@@ -320,41 +320,29 @@ body.orbit-motion-paused * {
   background: var(--q-fill-4);
   cursor: default;
 }
-.cx-tl-cell.is-off {
-  background: none;
-}
-.cx-tl-offs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 2px 0;
-}
-/* 調課 to come: both sides on one row. */
+/* 調課 to come: each side a line, the name bold, then when. */
 .cx-swap-sides {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
+  display: grid;
+  gap: 4px;
 }
 .cx-swap-side {
   display: grid;
-  gap: 1px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 .cx-swap-side b {
-  overflow: hidden;
-  font: 600 15px/20px var(--q-font);
+  font: 700 16px/21px var(--q-font);
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .cx-swap-side small {
+  overflow: hidden;
   color: var(--q-label-2);
   font: var(--q-t-footnote);
-}
-.cx-swap-side small > span {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.cx-swap-side + .cx-swap-side {
-  padding-left: 8px;
-  border-left: var(--q-hairline) solid var(--q-sep);
+  text-overflow: ellipsis;
 }
 
 /* ---- 4. 工具 ---- */

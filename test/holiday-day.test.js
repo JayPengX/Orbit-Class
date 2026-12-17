@@ -37,12 +37,13 @@ describe('a national holiday on 今天', () => {
     state.viewWeek = null;
     state.lastListKey = '';
     window.update();
-    const friday = () => {
-      const days = document.querySelectorAll('#cx-grid .cx-tl-day').length;
-      return [...document.querySelectorAll('#cx-grid .cx-tl-cell')].filter((_, i) => i % days === 4);
-    };
-    expect(friday().every(c => c.classList.contains('is-empty'))).toBe(true);
-    expect(document.querySelector('#cx-grid .cx-tl-offs').textContent).toContain('國慶日補假');
+    // Friday (the grid's sixth column): no class cells, one block down it naming the day.
+    const cells = [...document.querySelectorAll('#cx-grid .cx-tl-cell')];
+    expect(cells.length).toBeGreaterThan(0);
+    expect(cells.some(c => c.style.gridColumn === '6')).toBe(false);
+    const off = document.querySelector('#cx-grid .cx-tl-off');
+    expect(off.textContent).toBe('國慶日補假');
+    expect(off.style.gridColumn).toBe('6 / 7');
     // Its head tapped: 今天's list on that day, no classes, the holiday named.
     document.querySelectorAll('#cx-grid .cx-tl-day')[4].click();
     window.update();
@@ -57,6 +58,8 @@ describe('a national holiday on 今天', () => {
     // The week after: Friday's classes as usual.
     const other = [...document.querySelectorAll('#cx-week-switch button')].find(b => b.getAttribute('aria-selected') === 'false');
     other.click();
-    expect(friday().filter(c => !c.classList.contains('is-empty')).map(c => c.textContent)).toEqual(['英文', '數學']);
+    const friday = [...document.querySelectorAll('#cx-grid .cx-tl-cell')].filter(c => c.style.gridColumn === '6' && !c.classList.contains('is-empty'));
+    expect(friday.map(c => c.textContent)).toEqual(['英文', '數學']);
+    expect(document.querySelector('#cx-grid .cx-tl-off')).toBe(null);
   });
 });

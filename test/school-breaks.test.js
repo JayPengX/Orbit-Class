@@ -75,7 +75,10 @@ describe('on a break, Class is quiet', () => {
     state.viewWeek = null;
     state.lastListKey = '';
     window.update();
-    expect([...document.querySelectorAll('#cx-grid .cx-tl-cell')].every(c => c.classList.contains('is-empty'))).toBe(true);
-    expect(document.querySelector('#cx-grid .cx-tl-offs').textContent).toBe('週一至五 寒假');
+    expect(document.querySelectorAll('#cx-grid .cx-tl-cell').length).toBe(0);
+    // One block across Monday to Friday, named once (cut at lunch: the name in the first part).
+    const offs = [...document.querySelectorAll('#cx-grid .cx-tl-off')];
+    expect(offs.every(o => o.style.gridColumn === '2 / 7')).toBe(true);
+    expect(offs.map(o => o.textContent).join('|').replace(/\|+$/, '')).toBe('寒假');
   });
 });
