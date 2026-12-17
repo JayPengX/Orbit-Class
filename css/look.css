@@ -1399,3 +1399,37 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   box-shadow:inset 3px 0 0 var(--subject),var(--a-depth);
 }
 .cx-next-in { display:block; font:600 13px/18px var(--q-font); margin-block-end:4px; color:var(--q-label-2); }
+
+/* ---------- Adaptive: solid subjects (Jay 12-17: "the class app is ugly") ----------
+   Every class is a solid tile of its subject's colour with white type, the
+   same in light and dark: no pastel wash, no murky shade, no sweep or glow.
+   (:root[data-app] and three [data-look]s outrank the light theme's washes.) */
+:root[data-app][data-look][data-look][data-look] :is(.cx-tl-cell:not(.is-empty), .cx-mini-cell:not(.is-empty), .cx-cl-block, .cx-cl.cx-next-up .cx-cl-block) {
+  background: color-mix(in srgb, var(--subject) 74%, #000000);
+  color: #ffffff;
+  box-shadow: none;
+}
+:root[data-app][data-look][data-look][data-look] .cx-cl-block :is(.cx-cl-sub, .cx-cl-icon, .cx-cl-icon svg) {
+  color: rgba(255, 255, 255, 0.8);
+}
+:root[data-app][data-look][data-look][data-look] .cx-cl-block .cx-cl-icon {
+  background: rgba(255, 255, 255, 0.18);
+}
+:root[data-app][data-look][data-look][data-look] .cx-tl-cell.is-now {
+  background: var(--subject);
+  outline: 3px solid var(--q-label);
+  outline-offset: 2px;
+}
+:root[data-app][data-look][data-look][data-look] .cx-tl-cell.is-swap:not(.is-now) {
+  box-shadow: inset 0 0 0 2px var(--q-orange);
+}
+:root[data-app][data-look][data-look][data-look] .cx-tl-cell { font-weight: 700; }
+:root[data-app][data-look][data-look] .q-band.nv-band.is-now {
+  background:
+    linear-gradient(90deg, transparent var(--done, 0%), rgba(0, 0, 0, 0.24) var(--done, 0%)),
+    color-mix(in srgb, var(--band, var(--q-gray)) 80%, #000000);
+}
+:root[data-app][data-look] .nv-now {
+  background: var(--nv-card);
+  box-shadow: none;
+}
