@@ -1474,3 +1474,15 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   :root[data-app][data-look] .nv-stop small { font-size: 11px; }
   :root[data-app][data-look] .nv-end { font-size: 13px; letter-spacing: -0.01em; }
 }
+/* Adaptive: 倒數 is a solid block in the event's colour with its days heavy and white, as
+   Weather's tiles (Jay 12-17: no bars or stripes; it was graphite with a band on top). */
+html[data-app][data-look][data-look] .cx-cd {
+  background: color-mix(in oklab, var(--subject) 78%, #000);
+  box-shadow: none;
+  color: #fff;
+}
+html[data-app][data-look] .cx-cd::before { display: none; }
+html[data-app][data-look][data-look] .cx-cd :is(.cx-cd-top small, .cx-cd-big small) { color: rgba(255, 255, 255, 0.82); }
+html[data-app][data-look][data-look] .cx-cd .cx-cd-big b { color: #fff; font: 800 40px/42px var(--nv-display, var(--q-font)); }
+html[data-app][data-look][data-look] .cx-cd .cx-cd-big em { color: #fff; }
+html[data-app][data-look][data-look] .cx-cd .cx-cl-icon { background: rgba(255, 255, 255, 0.18); color: #fff; }
