@@ -195,9 +195,11 @@ export function weekSwipe(panel) {
     const { both, shown } = weeks(new Date());
     const next = both[both.indexOf(shown) + dir];
     if (!next) return false;
-    state.viewWeek = next.week;
-    state.lastListKey = '';
-    window.update?.();
+    kitUI.preserveScrollPosition(document.scrollingElement, () => {
+      state.viewWeek = next.week;
+      state.lastListKey = '';
+      window.update?.();
+    });
     return true;
   }, { can: () => !kit.screenFit().wide });
 }
