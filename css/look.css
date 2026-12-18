@@ -195,18 +195,37 @@ html[data-look='native'] .nv-stop.is-ahead small {
 html[data-look='native'] .nv-stop.is-now small {
   font-weight: 700;
 }
-html[data-look='native'] .nv-end {
-  margin: 0;
-  padding: 0 4px;
-  color: var(--q-label-2);
-  font: 400 14px/20px var(--q-font);
+/* Under the row of classes, three facts in its shape: equal blocks on the same grey, centred,
+   a small label over its value (Jay 12-18: a loose row of mixed sizes was "disproportional"). */
+html[data-look='native'] .nv-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
 }
-html[data-look='native'] .nv-end-next {
+html[data-look='native'] .nv-fact {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: var(--q-fill-3);
+  text-align: center;
+}
+html[data-look='native'] .nv-fact small {
+  color: var(--q-label-2);
+  font: 600 12px/15px var(--q-font);
   white-space: nowrap;
 }
-html[data-look='native'] .nv-end b {
+html[data-look='native'] .nv-fact b {
+  max-width: 100%;
   color: var(--q-label);
-  font-weight: 600;
+  font: 700 16px/20px var(--q-font);
+  overflow-wrap: anywhere;
+}
+html[data-look='native'] .nv-fact.num b {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- The foot: the class after (or tomorrow's first), a small card in its
@@ -898,14 +917,14 @@ html[data-look='native'].q-wide .nv-now {
 html[data-look='native'].q-wide .nv-now > :is(.nv-top, .nv-band, .nv-title, .nv-time) {
   grid-column: 1;
 }
-html[data-look='native'].q-wide .nv-now > :is(.nv-line, .nv-end) {
+html[data-look='native'].q-wide .nv-now > :is(.nv-line, .nv-facts) {
   grid-column: 2;
 }
 html[data-look='native'].q-wide .nv-now > .nv-line {
   grid-row: 1 / span 2;
   align-self: end;
 }
-html[data-look='native'].q-wide .nv-now > .nv-end {
+html[data-look='native'].q-wide .nv-now > .nv-facts {
   align-self: start;
   padding-top: 8px;
 }
@@ -1328,7 +1347,7 @@ body.cx-fl-mini-on main::after {
 
 /* No class to show (a day off, the day over): the band across the whole card,
    not the left half beside an empty one (Jay 11-15). */
-html[data-look='native'].q-wide .nv-now:not(:has(> .nv-line, > .nv-end)) > * {
+html[data-look='native'].q-wide .nv-now:not(:has(> .nv-line, > .nv-facts)) > * {
   grid-column: 1 / -1;
 }
 /* The rail holds the top line's buttons: the page starts a gap below the
@@ -1421,8 +1440,6 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
 /* The top line wraps by whole pieces on a narrow phone (中午時間 · 接著第 5 節, then the hours), never mid-phrase. */
 :root[data-app][data-look] .nv-top { flex-wrap: wrap; row-gap: 2px; }
 :root[data-app][data-look] :is(.nv-kicker, .nv-span) { white-space: nowrap; }
-/* The next school day's first class on a line of its own, so 放學 never splits. */
-:root[data-app][data-look] .nv-end-next { display: block; margin-top: 2px; }
 /* The countdown's figures heavy, as Weather's temperature. */
 :root[data-app][data-look] .nv-big b { font-weight: 700; letter-spacing: -0.05em; }
 :root[data-app][data-look] .nv-until b { font-weight: 700; }
@@ -1430,9 +1447,19 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   :root[data-app][data-look] .nv-big b { font-size: 38px; line-height: 42px; }
   :root[data-app][data-look] .nv-until b { font-size: 17px; }
   :root[data-app][data-look] .nv-stop small { font-size: 11px; }
-  :root[data-app][data-look] .nv-end { font-size: 13px; letter-spacing: -0.01em; }
+  :root[data-app][data-look] .nv-fact b { font-size: 15px; }
   :root[data-app][data-look] .nv-top { gap: 6px; font-size: 14px; letter-spacing: -0.01em; }
 }
+/* One padding round the card, not the card's and then its inside's again, and an even 12px
+   between its parts (Jay 12-18: "the gap"). */
+:root[data-app][data-look][data-look] #cx-hero { padding: 16px; }
+:root[data-app][data-look][data-look] #cx-hero .nv-now { gap: 12px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-app][data-look][data-look] #cx-hero .nv-line { padding-top: 0; }
+/* Easier to read: the top line's words in a heavier weight, the teacher on the band in white
+   and on the 下一節 band in white (a see-through white read as a pale tint of the band), the classes done a grey that can still be read. */
+:root[data-app][data-look] .nv-top { font-weight: 600; }
+:root[data-app][data-look][data-look][data-look] :is(.q-band.nv-band .q-band-text small, .nv-foot .q-band-text small, .nv-foot-end) { color: #ffffff; font-weight: 600; }
+:root[data-app][data-look][data-look][data-look] .nv-stop.is-done small { color: var(--q-label-2); }
 /* Adaptive: 倒數 is a solid block in the event's colour with its days heavy and white, as
    Weather's tiles (Jay 12-17: no bars or stripes; it was graphite with a band on top). */
 html[data-app][data-look][data-look] .cx-cd {

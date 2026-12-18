@@ -147,17 +147,25 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   const until = String(hero.span || '').split(/[–-]/)[1]?.trim();
   const time = big ? el('div', 'nv-time', [big, until && (hero.subject || rest) ? el('span', 'nv-until', [el('small', '', hero.subject ? L('下課', 'Ends') : L('結束', 'Ends')), el('b', 'num', until)]) : null]) : null;
 
-  // The line, and under it how many are left, when school's out, the next school day's first class.
+  // The line, and under it three facts as equal blocks in its shape, a small label over each
+  // value (Jay 12-18: one grey sentence and a second under it were hard to read): how many
+  // are left, when school's out, the next school day's first class.
   const line = hero.strip && rows.length ? dayLine(rows, week, now, curIdx, date) : null;
   const first = nextDay?.first ? processSplitName(nextDay.first, nextDay.week) : null;
+  const fact = (label, value, cls = '') => el('span', `nv-fact${cls}`, [el('small', '', label), el('b', '', value)]);
   const end = hero.strip
-    ? el('p', 'nv-end', [el('b', '', hero.strip.left ? t('dashboard.stripLeft', { n: hero.strip.left }) : t('dashboard.stripNone')), ` · ${t('dashboard.stripEnd', { time: hero.strip.end })}`, first ? el('span', 'nv-end-next', `${nextDay.label} ${nextDay.first.s} ${first.n}`) : null])
+    ? el('div', 'nv-facts', [
+        hero.strip.left > 1 ? fact(L('還有', 'To go'), L(`${hero.strip.left} 節`, String(hero.strip.left))) : fact(L('今天', 'Today'), L('最後一節', 'Last class')),
+        fact(L('放學', 'Out'), hero.strip.end, ' num'),
+        first ? fact(`${nextDay.label} ${nextDay.first.s}`, first.n) : null
+      ])
     : null;
 
   // The foot: the class after (接著 / 下一節), or the next school day's
   // first; a tap on it opens that class (dashboard.js's footTarget).
   let foot = null;
-  if (!ahead && f?.note) foot = el('p', 'nv-foot-note', f.note);
+  // (The last class's note, 最後一節，16:00 放學, only when the blocks above don't say it.)
+  if (!ahead && f?.note) foot = hero.strip ? null : el('p', 'nv-foot-note', f.note);
   else if (!ahead && f) {
     // The class after as a small card of its own, in its subject's colour as the one above:
     // its glyph; when (接著 10:10, 明天 08:00) over its name; the teacher on the right.

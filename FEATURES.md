@@ -4,7 +4,7 @@ Every feature a person uses in this app, with the code that makes it.
 `test/features.test.js` fails if any mark below disappears, so a refactor cannot
 drop a feature silently (2026-11-03, after the lost-features audit).
 To remove a feature on purpose, delete its line here in the same commit and say why.
-- 今天: the card (the class as a band, the minutes, the day as one row of blocks), the day's classes, any school day picked — `src/view-today.js`: `renderHero`, `dayCards`, `pickDay` (its look in css/look.css)
+- 今天: the card (the class as a band, the minutes, the day as one row of blocks, then 還有 / 放學 / the next school day as three blocks: `nv-facts`), the day's classes, any school day picked — `src/view-today.js`: `renderHero`, `dayCards`, `pickDay` (its look in css/look.css)
 - 編輯課表 from 課表's title (a solid button beside it), 工具's 我的課表 and 倒數's 編輯 — `src/shell.js`, `src/tools.js`: `cx-head-edit`, `openPart('editor-fold-schedule')`
 - 編輯課表's other parts as four tiles with their counts (科目與教師, 節次時間, 特殊時段, 倒數活動) — `src/view-editor.js`: `ed-part`, `recount`
 - Countdowns in your own order — `src/view-today.js`: `renderCountdowns`
