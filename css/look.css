@@ -99,13 +99,6 @@ html[data-look='native'] .nv-title {
   letter-spacing: -0.015em;
 }
 
-/* The one now: the band fills as it goes, its colour lit up to now and a
-   shade darker for what's left, a fine line where now is (no bar of its own). */
-html[data-look='native'][data-look='native'] .q-band.nv-band.is-now {
-  background:
-    linear-gradient(90deg, transparent var(--done, 0%), rgba(0, 0, 0, 0.24) var(--done, 0%)),
-    linear-gradient(100deg, color-mix(in srgb, var(--band, var(--q-gray)) 92%, var(--nv-deep)) 0%, color-mix(in srgb, var(--band, var(--q-gray)) 70%, var(--nv-deep)) 100%);
-}
 /* The time left on the left, the clock it ends at on the right. */
 html[data-look='native'] .nv-time {
   display: flex;
@@ -169,30 +162,11 @@ html[data-look='native'] .nv-big .nv-unit {
   }
 }
 
-/* ---- The day as one line ---- */
+/* ---- The day as one row ---- */
 html[data-look='native'] .nv-line {
   display: flex;
   align-items: flex-start;
   padding: 6px 0 0;
-}
-html[data-look='native'] .nv-seg {
-  flex: 1 1 4px;
-  min-width: 4px;
-  height: 2px;
-  margin-top: 8px;
-  border-radius: 1px;
-  background: var(--q-fill-2, rgba(120, 120, 128, 0.32));
-}
-html[data-look='native'] .nv-seg.is-done {
-  background: color-mix(in srgb, var(--q-label) 40%, transparent);
-}
-/* (Lunch, or any long break: the gap twice as long, fainter.) */
-html[data-look='native'] .nv-seg.is-long {
-  flex-grow: 2.4;
-  background: var(--q-fill-3, rgba(120, 120, 128, 0.2));
-}
-html[data-look='native'] .nv-seg.is-long.is-done {
-  background: color-mix(in srgb, var(--q-label) 22%, transparent);
 }
 html[data-look='native'] .nv-stop {
   display: grid;
@@ -208,31 +182,15 @@ html[data-look='native'] .nv-stop {
   font: inherit;
   cursor: pointer;
 }
-html[data-look='native'] .nv-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--subject);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
-}
 html[data-look='native'] .nv-stop small {
   font: 500 12px/14px var(--q-font);
   white-space: nowrap;
-}
-html[data-look='native'] .nv-stop.is-done .nv-dot {
-  opacity: 0.35;
-  transform: scale(0.72);
 }
 html[data-look='native'] .nv-stop.is-done small {
   color: var(--q-label-3);
 }
 html[data-look='native'] .nv-stop.is-ahead small {
   color: var(--q-label-2);
-}
-/* (Now: the dot ringed in the app's colour, its name bold.) */
-html[data-look='native'] .nv-stop.is-now .nv-dot {
-  outline: 2.5px solid var(--q-accent);
-  outline-offset: 2.5px;
 }
 html[data-look='native'] .nv-stop.is-now small {
   font-weight: 700;
@@ -1381,9 +1339,6 @@ html.q-tabrail .cx-page {
 
 /* Clock updates keep the remaining time and the next period aligned. */
 .nv-time, .cx-fl-mini-time, .cx-cl-time { font-variant-numeric: tabular-nums; }
-html[data-look='native'] .nv-stop.is-now .nv-dot {
-  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 14%, transparent);
-}
 .cx-tl-cell:focus-visible { outline: 2px solid var(--q-accent); outline-offset: -2px; }
 
 /* Adaptive */
@@ -1431,47 +1386,43 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   box-shadow: inset 0 0 0 2px var(--q-orange);
 }
 :root[data-app][data-look][data-look][data-look] .cx-tl-cell { font-weight: 700; }
-:root[data-app][data-look][data-look] .q-band.nv-band.is-now {
-  background:
-    linear-gradient(90deg, transparent var(--done, 0%), rgba(0, 0, 0, 0.24) var(--done, 0%)),
-    color-mix(in srgb, var(--band, var(--q-gray)) 80%, #000000);
-}
 :root[data-app][data-look] .nv-now {
   background: var(--nv-card);
   box-shadow: none;
 }
 
-/* The day's classes under the countdown: a row of solid subject blocks, the
-   name in each, not dots on a line (Jay 12-17: "abandon the line design or
-   dot"). Done ones fade; now has a ring; lunch is a wider gap. */
-:root[data-app][data-look] .nv-line { gap: 0; align-items: stretch; }
-:root[data-app][data-look] .nv-seg { flex: 0 0 4px; min-width: 4px; height: auto; margin: 0; background: none; }
-:root[data-app][data-look] .nv-seg.is-long { flex: 0 0 12px; background: none; }
+/* The day's classes under the countdown: one even row of solid subject blocks, the name in
+   each (Jay 12-17: "abandon the line design or dot"; 12-18: lunch's wider gap was an "ugly gap").
+   Done ones a flat grey, now its subject's colour at full strength, the rest a shade deeper. */
+:root[data-app][data-look] .nv-line { gap: 5px; align-items: stretch; }
 :root[data-app][data-look] .nv-stop {
   flex: 1 1 0;
   width: auto;
   min-width: 0;
-  min-height: 34px;
+  min-height: 36px;
   margin: 0;
   place-items: center;
   border-radius: 10px;
   background: color-mix(in srgb, var(--subject) 74%, #000000);
 }
-:root[data-app][data-look] .nv-dot { display: none; }
 :root[data-app][data-look] .nv-stop small,
 :root[data-app][data-look] :is(.nv-stop.is-done, .nv-stop.is-ahead) small {
   overflow: hidden;
   max-width: 100%;
   color: #ffffff;
-  font: 700 12px/14px var(--q-font);
+  font: 700 13px/16px var(--q-font);
   text-overflow: clip;
 }
-:root[data-app][data-look] .nv-stop.is-done { opacity: 0.35; }
-:root[data-app][data-look] .nv-stop.is-now {
-  background: var(--subject);
-  outline: 2.5px solid var(--q-label);
-  outline-offset: 2px;
-}
+:root[data-app][data-look] .nv-stop.is-done { background: var(--q-fill-3); }
+:root[data-app][data-look][data-look] .nv-stop.is-done small { color: var(--q-label-3); }
+:root[data-app][data-look] .nv-stop.is-now { background: var(--subject); }
+/* The class's band one solid colour: no half lit up to now (Jay 12-18: "weird design"). */
+:root[data-app][data-look][data-look][data-look] .q-band.nv-band { background: color-mix(in srgb, var(--band, var(--q-gray)) 86%, #000000); }
+/* The top line wraps by whole pieces on a narrow phone (中午時間 · 接著第 5 節, then the hours), never mid-phrase. */
+:root[data-app][data-look] .nv-top { flex-wrap: wrap; row-gap: 2px; }
+:root[data-app][data-look] :is(.nv-kicker, .nv-span) { white-space: nowrap; }
+/* The next school day's first class on a line of its own, so 放學 never splits. */
+:root[data-app][data-look] .nv-end-next { display: block; margin-top: 2px; }
 /* The countdown's figures heavy, as Weather's temperature. */
 :root[data-app][data-look] .nv-big b { font-weight: 700; letter-spacing: -0.05em; }
 :root[data-app][data-look] .nv-until b { font-weight: 700; }
@@ -1480,6 +1431,7 @@ html[data-look='native'] .cx-cl.cx-next-up .cx-cl-block {
   :root[data-app][data-look] .nv-until b { font-size: 17px; }
   :root[data-app][data-look] .nv-stop small { font-size: 11px; }
   :root[data-app][data-look] .nv-end { font-size: 13px; letter-spacing: -0.01em; }
+  :root[data-app][data-look] .nv-top { gap: 6px; font-size: 14px; letter-spacing: -0.01em; }
 }
 /* Adaptive: 倒數 is a solid block in the event's colour with its days heavy and white, as
    Weather's tiles (Jay 12-17: no bars or stripes; it was graphite with a band on top). */
@@ -1493,3 +1445,144 @@ html[data-app][data-look][data-look] .cx-cd :is(.cx-cd-top small, .cx-cd-big sma
 html[data-app][data-look][data-look] .cx-cd .cx-cd-big b { color: #fff; font: 800 40px/42px var(--nv-display, var(--q-font)); }
 html[data-app][data-look][data-look] .cx-cd .cx-cd-big em { color: #fff; }
 html[data-app][data-look][data-look] .cx-cd .cx-cl-icon { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* 課表's title with 編輯課表 beside it: a solid pill in the app's colour, white on it, a pencil
+   first (Jay 12-18: where to edit the timetable was hard to find; it was a word on 工具's card). */
+.cx-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cx-head-row > .q-nav-title { flex: 1 1 auto; min-width: 0; }
+.cx-head-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--q-accent);
+  color: #fff;
+  font: 700 15px/20px var(--q-font);
+  cursor: pointer;
+}
+.cx-head-edit-ic { display: grid; line-height: 0; }
+.cx-head-edit-ic svg { width: 18px; height: 18px; }
+
+/* ---------- 編輯課表 in the bold flat look (Jay 12-18: "a ugly sheet that need a big redesign",
+   "too many outdated and bad UI elements") ----------
+   The days (and 課表's 單週 / 雙週) are solid buttons, the chosen one in the app's colour; each period a solid tile in its
+   class's colour as 課表's cells are, white on it, the same in light and dark; the other parts four
+   solid tiles with their counts; 新增 a solid button; a subject's glyph on a solid tile. */
+:root[data-app][data-look][data-look] :is(.ed-days, #cx-week-switch) .q-seg {
+  gap: 6px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-app][data-look][data-look] :is(.ed-days, #cx-week-switch) .q-seg::before { display: none; }
+:root[data-app][data-look][data-look] :is(.ed-days, #cx-week-switch) .q-seg > button {
+  min-height: 42px;
+  border-radius: 12px;
+  background: var(--q-fill-3);
+  box-shadow: none;
+  color: var(--q-label);
+  font: 700 16px/20px var(--q-font);
+}
+:root[data-app][data-look][data-look] :is(.ed-days, #cx-week-switch) .q-seg > button[aria-selected='true'] {
+  background: var(--q-accent);
+  color: #fff;
+}
+:root[data-app][data-look][data-look] #schedule-grid { padding: 12px 12px 12px 6px; }
+:root[data-app][data-look][data-look] .ed-nums,
+:root[data-app][data-look][data-look] #schedule-grid .schedule-periods { grid-auto-rows: 54px; gap: 8px; }
+:root[data-app][data-look][data-look] .ed-nums b { font: 800 22px/24px var(--q-font); }
+:root[data-app][data-look][data-look] .ed-nums small { font: 600 12px/14px var(--q-font); }
+:root[data-app][data-look][data-look][data-look] #schedule-grid .period-select,
+:root[data-app][data-theme][data-look][data-look][data-look] #schedule-grid .period-select:not(.is-free) {
+  min-height: 54px;
+  padding-left: 16px;
+  border-radius: 16px;
+  background-color: color-mix(in srgb, var(--subject, var(--q-gray)) 74%, #000000);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: #fff;
+  font: 800 18px/22px var(--q-font);
+}
+:root[data-app][data-look][data-look][data-look][data-look] #schedule-grid .period-select.is-free {
+  background-color: var(--q-fill-3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: var(--q-label-3);
+  font-weight: 600;
+}
+
+/* The other parts: four tiles, two to a row, each its colour, its name, its glyph and its count. */
+.ed-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ed-part {
+  --tile: oklch(0.48 0.14 275);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 6px 8px;
+  min-height: 108px;
+  padding: 14px 14px 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--tile);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.ed-part.t-indigo { --tile: oklch(0.48 0.14 275); }
+.ed-part.t-orange { --tile: oklch(0.58 0.16 50); }
+.ed-part.t-teal { --tile: oklch(0.54 0.1 190); }
+.ed-part.t-red { --tile: oklch(0.53 0.19 25); }
+.ed-part-name { color: rgba(255, 255, 255, 0.85); font: 700 14px/19px var(--q-font); }
+.ed-part-ic { line-height: 0; color: rgba(255, 255, 255, 0.9); }
+.ed-part-ic svg { width: 26px; height: 26px; }
+.ed-part-n {
+  grid-column: 1 / -1;
+  align-self: end;
+  font: 800 38px/40px var(--nv-display, var(--q-font));
+  letter-spacing: -0.03em;
+}
+
+/* 新增…: a solid button in the app's colour, white, its plus first. */
+:root[data-app][data-look][data-look] .q-btn.ed-add {
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 16px;
+  background: var(--q-accent);
+  color: #fff;
+  font: 700 16px/1 var(--q-font);
+}
+:root[data-app][data-look][data-look] .q-btn.ed-add::before {
+  width: auto;
+  height: auto;
+  background: none;
+  font: 700 20px/1 var(--q-font);
+}
+/* A subject's glyph on a solid tile in its colour, white (it was a pale wash). */
+:root[data-app][data-look][data-look] :is(.teacher-avatar, .tc-look-tile) {
+  background: color-mix(in srgb, var(--subject) 74%, #000000);
+  color: #fff;
+}
+:root[data-app][data-look][data-look] .teacher-summary-text { font-weight: 700; }
+/* A period's number heavy, its times bold in their fields; remove a red minus on a grey square. */
+:root[data-app][data-look][data-look] .bell-num { font: 800 20px/1 var(--q-font); }
+:root[data-app][data-look][data-look][data-look] .editor-sheet :is(.time-input, .countdown-date-range .editor-input) { font-weight: 700; border-radius: 12px; }
+:root[data-app][data-look][data-look] .delete-btn { border-radius: 10px; color: var(--q-red); }
+/* 排課: solid in the app's colour. */
+:root[data-app][data-look][data-look] .teacher-assign { border-radius: 10px; background: var(--q-accent); color: #fff; font-weight: 700; }
+/* The AI box: its send solid in the app's colour; what's typed (and the example) in the page's ink,
+   not white, so light mode can read it. */
+:root[data-app][data-look][data-look] .ed-ask-send { background: var(--q-accent); color: #fff; }
+:root[data-app][data-look][data-look] .ed-ask-pill input { color: var(--q-label); }
+:root[data-app][data-look][data-look] .ed-ask-pill input::placeholder { color: var(--q-label-3); }
