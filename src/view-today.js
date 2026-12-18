@@ -1,6 +1,6 @@
 // ---- src/view-today.js ----
 // 今天: the card (the class now, or the one coming, or a day over, from
-// schedule-calc.js heroView, with the day as one line of dots), the classes
+// schedule-calc.js heroView, with the day as one row of blocks), the classes
 // after it, and the countdowns. dashboard.js's update() asks every second;
 // each part is written only when what it shows changed.
 import * as kitUI from '#kit/ui.mjs';
@@ -19,10 +19,9 @@ import { getLocale, t } from './strings.js';
 // ---- The card ----
 // Orbit's own look (docs/DESIGN.md §11): the card is the kit's graphite and
 // leads with the class: the one on now (minutes left) or the next (minutes
-// to it), its room; the day's periods as one line with now lit; when school's
-// out and the next school day's first class. The class is a band in its
-// subject's colour (colour is what it names), the line's dots each their
-// subject's, the period now ringed in the app's colour (the one thing live).
+// to it), its room; the day's periods as one row of blocks, now the brightest;
+// when school's out and the next school day's first class. The class is a solid
+// band in its subject's colour (colour is what it names), each block its subject's.
 const $ = id => document.getElementById(id);
 const L = (zh, en) => (getLocale() === 'en' ? en : zh);
 const plain = html => String(html || '').replace(/<[^>]*>/g, '').trim();
@@ -88,21 +87,17 @@ function band(name, teacher, room) {
   return node;
 }
 
-// The day as one line: a dot per period in its subject's colour (done faded,
-// now ringed, the rest to come), its short name under it; a long break
-// (lunch) a longer, dashed gap. Each dot opens its own class.
+// The day as one row of blocks, a period each in its subject's colour with its short name
+// (done grey, now bright, the rest to come), evenly spaced, lunch no gap of its own (Jay 12-18:
+// "ugly gap"). Each block opens its own class.
 function dayLine(rows, week, now, curIdx, date) {
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const names = rows.map(c => processSplitName(c, week).n);
   const short = shortNames(names, 2);
   const stops = [];
   rows.forEach((c, i) => {
-    if (i) {
-      const gap = parseTime(c.s) - parseTime(rows[i - 1].e);
-      stops.push(el('i', `nv-seg${gap >= 30 ? ' is-long' : ''}${parseTime(c.s) * 60 <= secs ? ' is-done' : ''}`));
-    }
     const st = parseTime(c.e) * 60 <= secs ? 'done' : i === curIdx ? 'now' : 'ahead';
-    const dot = button(`nv-stop is-${st}`, e => (e.stopPropagation(), openModal(c, { date })), [el('i', 'nv-dot'), el('small', '', short.get(names[i]) || '·')]);
+    const dot = button(`nv-stop is-${st}`, e => (e.stopPropagation(), openModal(c, { date })), [el('small', '', short.get(names[i]) || '·')]);
     dot.setAttribute('aria-label', `${c.s} ${names[i]}`);
     dot.style.setProperty('--subject', subjectLook(names[i]).color);
     stops.push(dot);
@@ -124,12 +119,9 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const lineKey = hero.strip ? rows.map(c => `${c.s}${parseTime(c.e) * 60 <= secs ? 1 : 0}${parseTime(c.s) * 60 <= secs ? 1 : 0}`).join() : '';
   const key = [getLocale(), week, hero.mode, hero.kicker, hero.span, hero.title, hero.place, hero.teacher, hero.label, toSecond ? 's' : mins, curIdx, lineKey, hero.mode === 'break' && !hero.subject ? Math.floor(hero.progress || 0) : '', JSON.stringify(hero.strip), JSON.stringify(hero.foot), nextDay?.first?.s, nextDay?.label].join('|');
-  // How far through it is: the band itself fills, its colour lit up to now.
-  const done = Number.isFinite(hero.progress) ? `${Math.max(0, Math.min(100, hero.progress)).toFixed(2)}%` : '';
   if (key === drawn) {
-    // (Ticking: only the figure, each second, and the band's fill, in place.)
+    // (Ticking: only the figure, each second, in place.)
     if (toSecond) $('timer-val')?.replaceChildren(...bigTime(total, hero.timer.label, true).childNodes);
-    if (done) box.querySelector('.nv-band.is-now')?.style.setProperty('--done', done);
     return;
   }
   drawn = key;
@@ -150,10 +142,6 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
       : rest
         ? breakBand(hero.title, hero.span)
         : withId(el('strong', 'nv-title', hero.title), 'now-name');
-  if (done && main.classList.contains('nv-band') && !ahead) {
-    main.classList.add('is-now');
-    main.style.setProperty('--done', done);
-  }
   // The time left, and beside it the clock it ends at (下課 11:00, 結束 05:30).
   const big = hero.timer ? bigTime(total, hero.timer.label, toSecond) : null;
   const until = String(hero.span || '').split(/[–-]/)[1]?.trim();
@@ -163,7 +151,7 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   const line = hero.strip && rows.length ? dayLine(rows, week, now, curIdx, date) : null;
   const first = nextDay?.first ? processSplitName(nextDay.first, nextDay.week) : null;
   const end = hero.strip
-    ? el('p', 'nv-end', [el('b', '', hero.strip.left ? t('dashboard.stripLeft', { n: hero.strip.left }) : t('dashboard.stripNone')), ` · ${t('dashboard.stripEnd', { time: hero.strip.end })}`, first ? el('span', 'nv-end-next', ` · ${nextDay.label} ${nextDay.first.s} ${first.n}`) : null])
+    ? el('p', 'nv-end', [el('b', '', hero.strip.left ? t('dashboard.stripLeft', { n: hero.strip.left }) : t('dashboard.stripNone')), ` · ${t('dashboard.stripEnd', { time: hero.strip.end })}`, first ? el('span', 'nv-end-next', `${nextDay.label} ${nextDay.first.s} ${first.n}`) : null])
     : null;
 
   // The foot: the class after (接著 / 下一節), or the next school day's

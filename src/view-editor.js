@@ -2,13 +2,13 @@
 // The editor sheet's own look (its logic is editor-*.js): one page per
 // part, the timetable first. On it, a day picker shows one day's periods at
 // a time, each period by its number and start time beside its class picker,
-// then rows into the other parts (科目與教師, 節次時間, 特殊時段, 倒數); the AI box sits above.
+// then the other parts as four solid tiles with their counts (科目與教師, 節次時間, 特殊時段, 倒數); the AI box sits above.
 // Each part's page has a ‹ 課表 back button in the head (editor-core.js
 // ensureEditorBackButtons) and its name as a large title.
 import * as kitUI from '#kit/ui.mjs';
 import { WEEKDAYS_DISPLAY_ORDER } from './constants.js';
 import { openEditorFold } from './editor-core.js';
-import { el, fillGlyphs, fitSelects, row, tile } from './ui.js';
+import { button, el, fillGlyphs, fitSelects, glyph } from './ui.js';
 import { t } from './strings.js';
 import { subjectLook } from './subjects.js';
 import { state } from './state.js';
@@ -101,13 +101,30 @@ if (grid) {
   }
 }
 
-// ---- Rows into the other parts ----
+// ---- The other parts: four solid tiles, each its count large (Jay 12-18: the editor was "a ugly
+// sheet" of "outdated and bad UI elements"; these were grey rows with pastel icons) ----
 const PARTS = [
-  ['editor-fold-teachers', 'book', 'var(--q-indigo)', 'editorTeachers.subjectsAndTeachersFoldLabel'],
-  ['editor-fold-bells', 'clock', 'var(--q-orange)', 'editorBackup.sectionBellTimes'],
-  ['editor-fold-breaks', 'cup', 'var(--q-teal)', 'editorSchedule.specialTimeFoldLabel'],
-  ['editor-fold-countdown', 'flag', 'var(--q-red)', 'editorBackup.sectionCountdownEvents']
+  ['editor-fold-teachers', 'book', 'indigo', 'editorTeachers.subjectsAndTeachersFoldLabel', '#teacher-list .teacher-card'],
+  ['editor-fold-bells', 'clock', 'orange', 'editorBackup.sectionBellTimes', '#bell-list .bell-row'],
+  ['editor-fold-breaks', 'cup', 'teal', 'editorSchedule.specialTimeFoldLabel', '#break-list .break-row'],
+  ['editor-fold-countdown', 'flag', 'red', 'editorBackup.sectionCountdownEvents', '#countdown-event-list .countdown-event-row']
 ];
-document.getElementById('ed-parts')?.replaceChildren(...PARTS.map(([id, icon, color, key]) => row({ icon: tile(icon, color, 'sm'), title: t(key), onClick: () => openEditorFold(id) })));
+const parts = document.getElementById('ed-parts');
+if (parts) {
+  const counts = PARTS.map(() => el('b', 'ed-part-n', '0'));
+  parts.replaceChildren(
+    ...PARTS.map(([id, icon, color, key], i) => {
+      const pic = el('span', 'ed-part-ic');
+      pic.innerHTML = glyph(icon);
+      return button(`ed-part t-${color} q-press`, () => openEditorFold(id), [el('span', 'ed-part-name', t(key)), pic, counts[i]]);
+    })
+  );
+  const recount = () => PARTS.forEach(([, , , , rows], i) => (counts[i].textContent = String(document.querySelectorAll(rows).length)));
+  for (const list of ['teacher-list', 'bell-list', 'break-list', 'countdown-event-list']) {
+    const node = document.getElementById(list);
+    if (node) new MutationObserver(recount).observe(node, { childList: true });
+  }
+  recount();
+}
 
 fillGlyphs();

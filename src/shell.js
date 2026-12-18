@@ -14,6 +14,7 @@ import { pickDay, schoolDays } from './view-today.js';
 import { weekSwipe } from './view-week.js';
 import { dateKey } from './dates.js';
 import { dateOfDay } from './schedule.js';
+import { button, el, glyph } from './ui.js';
 
 const TABS = [
   { id: 'today', icon: 'home' },
@@ -51,10 +52,20 @@ kit.onScreen(() => {
 
 const nav = kit.tabBar({ tabs: TABS.map(x => ({ ...x, label: t(`tab.${x.id}`) })), onSelect: (id, { again }) => !again && show(id), hash: id => `#${id}` });
 kit.topActions(orbitSession);
-// Every tab but the first opens on the kit's large title (今天 has none).
+// Every tab but the first opens on the kit's large title (今天 has none). 課表's has 編輯課表
+// beside it, a solid button in the app's colour (Jay 12-18: where to edit was hard to find).
 for (const x of TABS.slice(1)) {
   const panel = document.getElementById(`panel-${x.id}`);
-  if (panel) panel.prepend(kitUI.navTitle(t(`tab.${x.id}`)));
+  if (!panel) continue;
+  const title = kitUI.navTitle(t(`tab.${x.id}`));
+  if (x.id !== 'week') {
+    panel.prepend(title);
+    continue;
+  }
+  const pen = el('span', 'cx-head-edit-ic');
+  pen.innerHTML = glyph('pencil');
+  const edit = button('cx-head-edit q-press', () => window.openEditor?.(), [pen, el('span', '', t('sync.editTitle'))]);
+  panel.prepend(el('div', 'cx-head-row', [title, edit]));
 }
 // A link to another tab (今天's 全部 → 課表).
 document.addEventListener('click', event => {
