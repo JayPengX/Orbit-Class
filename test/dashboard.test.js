@@ -84,7 +84,8 @@ describe('dashboard update() against the real app', () => {
     const stops = [...document.querySelectorAll('#cx-hero .nv-line .nv-stop')];
     expect(stops).toHaveLength(3);
     expect(stops.map(s => s.className.match(/is-(\w+)/)[1])).toEqual(['done', 'now', 'ahead']);
-    expect(document.querySelector('#cx-hero .nv-end').textContent).toContain('11:00');
+    const facts = [...document.querySelectorAll('#cx-hero .nv-fact')].map(f => f.textContent);
+    expect(facts.slice(0, 2)).toEqual(['還有2 節', '放學11:00']);
   });
 
   it('a dot opens its own class, not the card\'s', () => {
