@@ -21,9 +21,8 @@
 body {
   margin: 0;
 }
-/* A page: 16 px in, rails bleeding to the screen's edge. */
+/* A page: the page's margin in, rails bleeding to the screen's edge. */
 .cx-panel {
-  --q-margin: 16px;
   padding: 0 var(--q-margin) calc(var(--q-nav, 0px) + 32px);
 }
 .cx-panel[hidden] {
