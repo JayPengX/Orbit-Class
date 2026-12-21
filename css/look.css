@@ -136,7 +136,7 @@ html[data-look='native'] .nv-big {
   padding: 0 4px;
 }
 html[data-look='native'] .nv-big b {
-  font: 300 52px/52px var(--nv-display);
+  font: 600 52px/52px var(--nv-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }
@@ -470,7 +470,7 @@ html[data-look='native'][data-look='native'] .cx-cd :is(.cx-cd-top small, .cx-cd
 }
 html[data-look='native'][data-look='native'] .cx-cd .cx-cd-big b {
   color: color-mix(in srgb, var(--subject) 75%, var(--q-label));
-  font: 300 40px/42px var(--nv-display);
+  font: 600 40px/42px var(--nv-display);
   letter-spacing: -0.03em;
 }
 html[data-look='native'][data-look='native'] .cx-cd .cx-cd-big em {
@@ -812,7 +812,7 @@ html[data-look='native'] .cx-part .cx-cl-icon {
 }
 html[data-look='native'] .cx-part-n {
   grid-area: n;
-  font: 300 28px/30px var(--nv-display);
+  font: 600 28px/30px var(--nv-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -876,7 +876,7 @@ html[data-look='native'][data-look='native'] .cx-figs .q-stat small {
 }
 html[data-look='native'][data-look='native'] .cx-figs .q-stat strong {
   color: var(--q-label);
-  font: 300 30px/34px var(--nv-display);
+  font: 600 30px/34px var(--nv-display);
   font-variant-numeric: tabular-nums;
 }
 html[data-look='native'][data-look='native'] .cx-figs #m-count {
@@ -1613,3 +1613,50 @@ html[data-app][data-look][data-look] .cx-cd .cx-cl-icon { background: rgba(255, 
 :root[data-app][data-look][data-look] .ed-ask-send { background: var(--q-accent); color: #fff; }
 :root[data-app][data-look][data-look] .ed-ask-pill input { color: var(--q-label); }
 :root[data-app][data-look][data-look] .ed-ask-pill input::placeholder { color: var(--q-label-3); }
+
+/* ---------- Orbit 2 (Jay 12-21: calm premium; DESIGN §3) ----------
+   A class is a tint of its subject with its name in the subject's ink; only
+   the class now is a solid fill (the screen's focus). Same in light and dark:
+   the ink mixes the subject with the label colour, so it darkens on white and
+   lightens on graphite. */
+:root[data-app] :is(.cx-tl-cell, .cx-mini-cell, .cx-cl-block, .nv-stop) {
+  --cx-ink: color-mix(in oklab, var(--subject) 68%, var(--q-label));
+  --cx-tint: color-mix(in oklab, var(--subject) 20%, var(--o2-card, var(--q-surface)));
+}
+:root[data-app][data-look][data-look][data-look] :is(.cx-tl-cell:not(.is-empty), .cx-mini-cell:not(.is-empty), .cx-cl-block, .cx-cl.cx-next-up .cx-cl-block) {
+  background: var(--cx-tint);
+  color: var(--cx-ink);
+}
+:root[data-app][data-look][data-look][data-look] .cx-cl-block :is(.cx-cl-sub, .cx-cl-when) { color: var(--q-label-2); }
+:root[data-app][data-look][data-look][data-look] .cx-cl-block :is(.cx-cl-icon, .cx-cl-icon svg) { color: var(--cx-ink); }
+:root[data-app][data-look][data-look][data-look] .cx-cl-block .cx-cl-icon { background: color-mix(in oklab, var(--subject) 22%, transparent); }
+:root[data-app][data-look][data-look][data-look] .cx-tl-cell.is-now {
+  background: var(--subject);
+  color: #fff;
+  outline: 2px solid var(--subject);
+  outline-offset: 2px;
+}
+:root[data-app][data-look][data-look] .nv-stop { background: var(--cx-tint); }
+:root[data-app][data-look][data-look] .nv-stop small,
+:root[data-app][data-look][data-look][data-look] :is(.nv-stop.is-done, .nv-stop.is-ahead) small { color: var(--cx-ink); }
+:root[data-app][data-look][data-look] .nv-stop.is-done { background: var(--q-fill-4); }
+:root[data-app][data-look][data-look][data-look][data-look] .nv-stop.is-done small { color: var(--q-label-3); }
+:root[data-app][data-look][data-look] .nv-stop.is-now { background: var(--subject); }
+:root[data-app][data-look][data-look][data-look][data-look] .nv-stop.is-now small { color: #fff; }
+:root[data-app][data-look][data-look][data-look] .q-band.nv-band { background: var(--band, var(--q-gray)); }
+:root[data-app][data-look][data-look][data-look] .q-band.nv-foot {
+  background: color-mix(in oklab, var(--band, var(--q-gray)) 20%, var(--o2-card, var(--q-surface)));
+  color: color-mix(in oklab, var(--band, var(--q-gray)) 68%, var(--q-label));
+}
+:root[data-app][data-look][data-look][data-look][data-look] :is(.nv-foot .q-band-text small, .nv-foot-end) { color: var(--q-label-2); }
+:root[data-app][data-look][data-look][data-look] .nv-foot .q-band-mark { background: var(--band, var(--q-gray)); color: #fff; }
+html[data-app][data-look][data-look][data-look] .cx-cd {
+  background: color-mix(in oklab, var(--subject) 18%, var(--o2-card, var(--q-surface)));
+  color: var(--q-label);
+}
+html[data-app][data-look][data-look][data-look] .cx-cd :is(.cx-cd-top small, .cx-cd-big small) { color: var(--q-label-2); }
+html[data-app][data-look][data-look][data-look] .cx-cd .cx-cd-big :is(b, em) { color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); font-weight: 700; }
+html[data-app][data-look][data-look][data-look] .cx-cd .cx-cl-icon { background: color-mix(in oklab, var(--subject) 22%, transparent); color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); }
+:root[data-app][data-look][data-look][data-look][data-look][data-look] .cx-cl-block :is(.cx-cl-sub, .cx-cl-when, .cx-cl-till) { color: var(--q-label-2); }
+:root[data-app][data-look][data-look][data-look][data-look][data-look] .q-band.nv-foot :is(.nv-foot-label, .q-band-text small, .nv-foot-end) { color: var(--q-label-2); }
+:root[data-app][data-look][data-look][data-look][data-look][data-look] .q-band.nv-foot .nv-foot-name { color: color-mix(in oklab, var(--band, var(--q-gray)) 68%, var(--q-label)); }

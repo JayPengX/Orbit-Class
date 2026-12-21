@@ -8,7 +8,7 @@ import { state } from './state.js';
 // gets a book in grey. The person can pick either (the class sheet's pencil,
 // a class's tile in 編輯課表).
 //
-//   subjectLook('物理')        → { key: 'physics', group: 'science', swatch: 'green', color: '#84cc16', icon: '<svg…>' }
+//   subjectLook('物理')        → { key: 'physics', group: 'science', swatch: 'green', color: '#0e9a3f', icon: '<svg…>' }
 //   subjectTile('物理', 'sm') → a kit .q-tile in its colour
 
 // The icons: 24×24, drawn with a 2px stroke in currentColor (Lucide's way).
@@ -74,15 +74,15 @@ const P = {
 // orange, 科技 teal, the rest (班會, 輔導, 自主學習…) grey. A person can put
 // any subject on any of them (applicationData.subjectColors).
 export const SWATCHES = {
-  red: '#ef4444',
-  orange: '#f97316',
-  yellow: '#eab308',
-  green: '#84cc16',
-  teal: '#14b8a6',
-  sky: '#0ea5e9',
-  blue: '#3b82f6',
-  violet: '#8b5cf6',
-  pink: '#ec4899',
+  red: '#d24c49',
+  orange: '#ee7a1f',
+  yellow: '#e9b60b',
+  green: '#0e9a3f',
+  teal: '#029393',
+  sky: '#058eaf',
+  blue: '#1881e1',
+  violet: '#8a66d9',
+  pink: '#cb4b80',
   gray: '#8e8e93'
 };
 export const COLOR_CHOICES = Object.keys(SWATCHES);
