@@ -65,7 +65,7 @@ for (const x of TABS.slice(1)) {
   const pen = el('span', 'cx-head-edit-ic');
   pen.innerHTML = glyph('pencil');
   const edit = button('cx-head-edit q-press', () => window.openEditor?.(), [pen, el('span', '', t('sync.editTitle'))]);
-  panel.prepend(el('div', 'cx-head-row', [title, edit]));
+  panel.prepend(el('div', 'cx-head-row q-day-still', [title, edit]));
 }
 // A link to another tab (今天's 全部 → 課表).
 document.addEventListener('click', event => {

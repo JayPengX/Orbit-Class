@@ -9,7 +9,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 編輯課表's other parts as four tiles with their counts (科目與教師, 節次時間, 特殊時段, 倒數活動) — `src/view-editor.js`: `ed-part`, `recount`
 - Countdowns in your own order — `src/view-today.js`: `renderCountdowns`
 - 課表 with 單/雙週 — `src/view-week.js`: `renderWeek`, `單週`
-- A swipe on 課表 goes to the other week; on 今天 the card stays put while the day slides — `src/view-week.js`, `src/shell.js`, `index.html`: `weekSwipe`, `weekSwipe(document.getElementById('panel-week'))`, `cx-hero dashboard q-day-still`
+- A swipe on 課表 goes to the other week, only the week inside the card sliding (the title, the switch, the card and 調課 stay, Jay 12-21); on 今天 the card stays put while the day slides — `src/view-week.js`, `src/shell.js`, `index.html`: `weekSwipe`, `weekSwipe(document.getElementById('panel-week'))`, `cx-hero dashboard q-day-still`, `cx-grid-card q-day-frame`
 - A day off on 課表 is one block naming it — `src/view-week.js`: `cx-tl-off`
 - 調課: add and undo, and by AI — `src/swap.js`, `src/nl-swap.js`: `openSwapSheet`, `removeSwap`, `parseSwapEdit`
 - 拍照匯入 and 分享金鑰 — `src/locales/zh-TW.js`: `拍照匯入`, `分享金鑰`
