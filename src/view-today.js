@@ -11,21 +11,46 @@ import { dateFromKey, dateKey, parseTime } from './dates.js';
 import { classesOn, dateOfDay, getWeekType, processSplitName } from './schedule.js';
 import { showOnboardingPrompt } from './onboarding.js';
 import { holidayOn } from './holidays.js';
-import { breakIcon, eventLook, moonIcon, shortNames, subjectIcon, subjectLook } from './subjects.js';
+import { breakIcon, eventLook, moonIcon, shortNames, subjectIcon, subjectLook, subjectTile } from './subjects.js';
 import { openModal } from './view-sheet.js';
 import { el, button, glyph, nameSize, section } from './ui.js';
 import { getLocale, t } from './strings.js';
 
 // ---- The card ----
-// Orbit's own look (docs/DESIGN.md §11): the card is the kit's graphite and
-// leads with the class: the one on now (minutes left) or the next (minutes
-// to it), its room; the day's periods as one row of blocks, now the brightest;
-// when school's out and the next school day's first class. The class is a solid
-// band in its subject's colour (colour is what it names), each block its subject's.
+// 今天's hero (Jay 12-22 "rich hero + glow"): the kit's hero card in the colour
+// of the class it names (the one on now, the one coming, the next school
+// day's first), the glow at the top of the page the same colour; a break of
+// its own indigo for the night (or grey, the cup); nothing to name, the app's
+// colour. On it: the class (its glyph on a well, its name large, the teacher;
+// the room on the right), the time left large, the day as one row of blocks
+// (the one now in the card's words' colour), three facts and the class after,
+// each on a well of the card's colour.
 const $ = id => document.getElementById(id);
 const L = (zh, en) => (getLocale() === 'en' ? en : zh);
 const plain = html => String(html || '').replace(/<[^>]*>/g, '').trim();
 const withId = (node, id) => ((node.id = id), node);
+const NIGHT = '#6b71e3';
+const REST = '#8e8e93';
+
+// The card in its colour (kit heroStyle: the colour deep enough for its words, its foot, its words),
+// and the glow with it while 今天 is on screen (the other tabs: the app's).
+let tone = null;
+function paint(card, color) {
+  if (!card || color === tone) return;
+  tone = color;
+  for (const k of ['--q-hc-b', '--q-hc-a', '--q-hc-on', '--q-hc-lift']) card.style.removeProperty(k);
+  for (const pair of (color ? kitUI.heroStyle?.(color) || `--q-hc-b:${color}` : '').split(';')) {
+    const at = pair.indexOf(':');
+    if (at > 0) card.style.setProperty(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
+  }
+}
+let glowAt;
+function glow(color) {
+  const want = document.body.dataset.tab === 'today' && color ? color : null;
+  if (want === glowAt) return;
+  glowAt = want;
+  kitUI.setGlow?.(want);
+}
 
 // "39:54" or "1:02:03" → seconds.
 export function secondsOf(value) {
@@ -62,34 +87,23 @@ function bigTime(secs, label, toSecond) {
   return withId(el('div', 'nv-big', parts), 'timer-val');
 }
 
-// A break that is the card itself (bedtime, one long before the next class):
-// a band of its own, the moon for the night (or the cup), its hours under its
-// name; under the time left, how far through it is as a bar from start to end.
+// A break that is the card itself (bedtime, one long before the next class): the moon for the
+// night (or the cup), its hours under its name.
 const isNight = (name, span) => /睡|寢|就寢|熄燈|晚安|sleep|bed|night|lights/i.test(name) || (() => {
   const [a, b] = String(span || '').split(/[–-]/).map(parseTime);
   return Number.isFinite(a) && Number.isFinite(b) && b < a;
 })();
-function breakBand(name, span) {
-  const pic = el('span', 'q-band-mark');
-  pic.innerHTML = isNight(name, span) ? moonIcon() : breakIcon();
-  const node = el('div', 'q-band nv-band is-rest', [pic, el('span', 'q-band-text', [withId(el('b', '', name), 'now-name'), span ? withId(el('small', '', span), 'cx-span') : null])]);
-  node.style.setProperty('--band', isNight(name, span) ? 'var(--q-indigo)' : 'var(--q-gray)');
-  return node;
+// The card's lead: the glyph on a well, the name large (a long one wraps, never cut) and under
+// it the teacher (or a break's hours), the room large on the right.
+function lead(mark, name, sub, subId, room) {
+  const pic = el('span', 'nv-mark');
+  pic.innerHTML = mark;
+  return el('div', 'nv-lead', [pic, el('span', 'nv-name', [withId(el('b', '', name), 'now-name'), sub ? withId(el('small', '', sub), subId) : null]), room ? withId(el('span', 'nv-room', room), 'now-place') : null]);
 }
 
-// The class as a band in its subject's colour (the kit's .q-band): its glyph,
-// its name, the teacher (and 單週 / 調課); the room large on the right.
-function band(name, teacher, room) {
-  const pic = el('span', 'q-band-mark');
-  pic.innerHTML = subjectIcon(name);
-  const node = el('div', 'q-band nv-band', [pic, el('span', 'q-band-text', [withId(el('b', '', name), 'now-name'), teacher ? withId(el('small', '', teacher), 'now-teacher') : null]), room ? withId(el('span', 'q-band-end', room), 'now-place') : null]);
-  node.style.setProperty('--band', subjectLook(name).color);
-  return node;
-}
-
-// The day as one row of blocks, a period each in its subject's colour with its short name
-// (done grey, now bright, the rest to come), evenly spaced, lunch no gap of its own (Jay 12-18:
-// "ugly gap"). Each block opens its own class.
+// The day as one row of blocks, a period each with its short name (done ones quiet, the one now
+// in the card's words' colour, the rest on a well), evenly spaced, lunch no gap of its own (Jay
+// 12-18: "ugly gap"). Each block opens its own class.
 function dayLine(rows, week, now, curIdx, date) {
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const names = rows.map(c => processSplitName(c, week).n);
@@ -99,7 +113,6 @@ function dayLine(rows, week, now, curIdx, date) {
     const st = parseTime(c.e) * 60 <= secs ? 'done' : i === curIdx ? 'now' : 'ahead';
     const dot = button(`nv-stop is-${st}`, e => (e.stopPropagation(), openModal(c, { date })), [el('small', '', short.get(names[i]) || '·')]);
     dot.setAttribute('aria-label', `${c.s} ${names[i]}`);
-    dot.style.setProperty('--subject', subjectLook(names[i]).color);
     stops.push(dot);
   });
   return el('div', 'nv-line', stops);
@@ -118,6 +131,14 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   const rows = today || [];
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const lineKey = hero.strip ? rows.map(c => `${c.s}${parseTime(c.e) * 60 <= secs ? 1 : 0}${parseTime(c.s) * 60 <= secs ? 1 : 0}`).join() : '';
+  const f = hero.foot;
+  // A day over (or a day off): the next school day's first class is the one coming, its colour;
+  // the day's state and when on the top line, no foot. A break that is the card (bedtime): its own.
+  const ahead = hero.mode === 'off' && f && !f.note && f.subject;
+  const rest = hero.mode === 'break' && !hero.subject;
+  const color = ahead ? subjectLook(f.name).color : hero.subject ? subjectLook(hero.title).color : rest ? (isNight(hero.title, hero.span) ? NIGHT : REST) : null;
+  paint($('cx-hero'), color);
+  glow(color);
   const key = [getLocale(), week, hero.mode, hero.kicker, hero.span, hero.title, hero.place, hero.teacher, hero.label, toSecond ? 's' : mins, curIdx, lineKey, hero.mode === 'break' && !hero.subject ? Math.floor(hero.progress || 0) : '', JSON.stringify(hero.strip), JSON.stringify(hero.foot), nextDay?.first?.s, nextDay?.label].join('|');
   if (key === drawn) {
     // (Ticking: only the figure, each second, in place.)
@@ -126,21 +147,16 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   }
   drawn = key;
 
-  const f = hero.foot;
-  // A day over (or a day off): the next school day's first class is the one
-  // coming, its band; the day's state and when on the top line, no foot.
-  const ahead = hero.mode === 'off' && f && !f.note && f.subject;
   const kicker = ahead ? hero.title : hero.kicker || (hero.mode === 'off' ? L('今天', 'Today') : '');
-  // A break that is the card (bedtime): its own band, no top line (it had only the hours, alone on the right).
-  const rest = hero.mode === 'break' && !hero.subject;
+  // (A break that is the card: no top line, it had only the hours, alone on the right.)
   const top = rest ? null : el('div', 'nv-top', [el('span', 'nv-kicker', [hero.mode === 'class' ? el('i', 'nv-live') : null, withId(el('span', '', kicker), 'cx-kicker')]), withId(el('span', 'nv-span', ahead ? `${f.label} ${f.time}` : hero.span || ''), 'cx-span')]);
   const parts = f?.sub ? f.sub.split(' · ') : [];
   const main = ahead
-    ? band(f.name, f.teacher ?? (parts.length > 1 ? parts[0] : ''), f.place ?? (parts.at(-1) || ''))
+    ? lead(subjectIcon(f.name), f.name, f.teacher ?? (parts.length > 1 ? parts[0] : ''), 'now-teacher', f.place ?? (parts.at(-1) || ''))
     : hero.subject
-      ? band(hero.title, [hero.teacher, plain(hero.label)].filter(Boolean).join(' · '), hero.place)
+      ? lead(subjectIcon(hero.title), hero.title, [hero.teacher, plain(hero.label)].filter(Boolean).join(' · '), 'now-teacher', hero.place)
       : rest
-        ? breakBand(hero.title, hero.span)
+        ? lead(isNight(hero.title, hero.span) ? moonIcon() : breakIcon(), hero.title, hero.span, 'cx-span', '')
         : withId(el('strong', 'nv-title', hero.title), 'now-name');
   // The time left, and beside it the clock it ends at (下課 11:00, 結束 05:30).
   const big = hero.timer ? bigTime(total, hero.timer.label, toSecond) : null;
@@ -167,16 +183,15 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   // (The last class's note, 最後一節，16:00 放學, only when the blocks above don't say it.)
   if (!ahead && f?.note) foot = hero.strip ? null : el('p', 'nv-foot-note', f.note);
   else if (!ahead && f) {
-    // The class after as a small card of its own, in its subject's colour as the one above:
-    // its glyph; when (接著 10:10, 明天 08:00) over its name; the teacher on the right.
-    const pic = el('span', 'q-band-mark');
-    pic.innerHTML = f.subject ? subjectIcon(f.subject) : breakIcon();
-    foot = button('nv-foot q-band q-press', null, [
+    // The class after on a well of its own: its glyph on a tile in its subject's colour; when
+    // (接著 10:10, 明天 08:00) over its name; the room (or teacher) on the right.
+    const pic = f.subject ? subjectTile(f.subject) : kitUI.tile(breakIcon(), REST);
+    pic.classList.add('nv-foot-mark');
+    foot = button('nv-foot q-press', null, [
       pic,
-      el('span', 'q-band-text', [el('small', '', [withId(el('span', 'nv-foot-label', f.label), 'next-label'), ' ', withId(el('span', 'num', f.time), 'next-time')]), withId(el('b', 'nv-foot-name', f.name), 'next-name')]),
-      parts.length ? el('span', 'q-band-end nv-foot-end', parts.at(-1)) : null
+      el('span', 'nv-foot-text', [el('small', '', [withId(el('span', 'nv-foot-label', f.label), 'next-label'), ' ', withId(el('span', 'num', f.time), 'next-time')]), withId(el('b', 'nv-foot-name', f.name), 'next-name')]),
+      parts.length ? el('span', 'nv-foot-end', parts.at(-1)) : null
     ]);
-    foot.style.setProperty('--band', f.subject ? subjectLook(f.subject).color : 'var(--q-gray)');
   }
   box.replaceChildren(...[top, main, time, line, end, foot].filter(Boolean));
 }

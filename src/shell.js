@@ -14,7 +14,6 @@ import { pickDay, schoolDays } from './view-today.js';
 import { weekSwipe } from './view-week.js';
 import { dateKey } from './dates.js';
 import { dateOfDay } from './schedule.js';
-import { button, el, glyph } from './ui.js';
 
 const TABS = [
   { id: 'today', icon: 'home' },
@@ -39,7 +38,8 @@ function show(id) {
   if (id === 'week') state.viewWeek = null;
   state.lastListKey = '';
   if (id === 'tools') renderTools();
-  else window.update?.();
+  // (Every tab: the glow follows it, 今天's the class's colour, view-today.js.)
+  window.update?.();
 }
 
 // The screen turned or resized: what's drawn for its width (課表's one week
@@ -52,20 +52,16 @@ kit.onScreen(() => {
 
 const nav = kit.tabBar({ tabs: TABS.map(x => ({ ...x, label: t(`tab.${x.id}`) })), onSelect: (id, { again }) => !again && show(id), hash: id => `#${id}` });
 kit.topActions(orbitSession);
-// Every tab but the first opens on the kit's large title (今天 has none). 課表's has 編輯課表
-// beside it, a solid button in the app's colour (Jay 12-18: where to edit was hard to find).
+// Every tab but the first opens on the kit's large title (今天 opens on its hero), its line
+// the facts (課表's week, view-week.js; 工具's subjects and classes, tools.js). 課表's one
+// action is 編輯課表 (Jay 12-18: where to edit was hard to find).
 for (const x of TABS.slice(1)) {
   const panel = document.getElementById(`panel-${x.id}`);
   if (!panel) continue;
-  const title = kitUI.navTitle(t(`tab.${x.id}`));
-  if (x.id !== 'week') {
-    panel.prepend(title);
-    continue;
-  }
-  const pen = el('span', 'cx-head-edit-ic');
-  pen.innerHTML = glyph('pencil');
-  const edit = button('cx-head-edit q-press', () => window.openEditor?.(), [pen, el('span', '', t('sync.editTitle'))]);
-  panel.prepend(el('div', 'cx-head-row q-day-still', [title, edit]));
+  const act = x.id === 'week' ? { label: t('sync.editTitle'), icon: 'pencil', onTap: () => window.openEditor?.() } : null;
+  const head = kitUI.navTitle(t(`tab.${x.id}`), { act });
+  head.classList.add('q-day-still');
+  panel.prepend(head);
 }
 // A link to another tab (今天's 全部 → 課表).
 document.addEventListener('click', event => {

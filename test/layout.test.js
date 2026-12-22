@@ -73,27 +73,38 @@ describe('課表', () => {
     state.viewDay = 1;
     state.viewWeek = null;
     window.update();
+    // The switch says when (這週 / 下週); which week it is, 單 or 雙, and its days, the title's line.
     const seg = () => [...document.querySelectorAll('#cx-week-switch button')];
-    expect(seg().map(b => b.textContent.split(' ')[0]).sort()).toEqual(['單週', '雙週']);
+    const line = () => document.querySelector('#panel-week .q-nav-line')?.textContent;
+    expect(seg().map(b => b.textContent)).toEqual(['這週', '下週']);
+    expect(line()).toMatch(/^[單雙]週 · 1\/7–1\/11$/);
     const first = names().join(',');
+    const firstLine = line();
     expect(first).toMatch(/國文|公民/);
     seg().find(b => b.getAttribute('aria-selected') === 'false').click();
     expect(state.viewWeek).not.toBeNull();
     const second = names().join(',');
     expect(second).not.toBe(first);
     expect(second).toMatch(/國文|公民/);
+    expect(line()).toMatch(/^[單雙]週 · 1\/14–1\/18$/);
+    expect(line().slice(0, 2)).not.toBe(firstLine.slice(0, 2));
     // 調課 is here, not on 工具.
     expect(document.querySelector('#cx-swaps .cx-way.is-swap')).not.toBeNull();
   });
 });
 
 describe('工具', () => {
-  it('is the timetable and its parts, 專注飛行, 學習, then AI and 分享', () => {
+  it('is its three ways in on one card, the timetable\'s parts with their counts, then 更多', () => {
     document.body.dataset.tab = 'tools';
     renderTools();
+    expect([...document.querySelectorAll('#cx-tools .q-way')].map(w => w.dataset.way)).toEqual(['edit', 'ai', 'photo']);
     const heads = [...document.querySelectorAll('#cx-tools .q-section-head h2')].map(h => h.textContent);
-    expect(heads).toEqual(['課表', '專注', '學習', 'AI', '分享']);
-    expect(document.querySelector('#cx-tools .cx-tl-part')).toBeNull();
+    expect(heads).toEqual(['課表', '更多']);
+    expect([...document.querySelectorAll('#cx-tools [data-part]')].map(p => p.dataset.part)).toEqual(['teachers', 'bells', 'breaks', 'countdown']);
+    expect(document.querySelector('#cx-tools [data-part="bells"] .q-tcard-v')?.textContent).toMatch(/^\d+$/);
+    expect([...document.querySelectorAll('#cx-tools [data-tool]')].map(p => p.dataset.tool)).toEqual(['flight', 'news', 'key']);
+    // The week is 課表's alone; 調課 too.
+    expect(document.querySelector('#cx-tools .cx-tl-cell')).toBeNull();
     expect(document.querySelector('#cx-tools .cx-way.is-swap')).toBeNull();
   });
 
@@ -101,11 +112,11 @@ describe('工具', () => {
     document.body.dataset.tab = 'tools';
     renderTools();
     const sheet = document.getElementById('transfer-sheet');
-    document.querySelector('#cx-tools .cx-way.is-photo').click();
+    document.querySelector('#cx-tools [data-way="photo"]').click();
     expect(sheet.dataset.focus).toBe('photo');
     expect(sheet.querySelector('.editor-title').textContent).toBe('拍照匯入');
     window.closeTransferSheet?.(true);
-    document.querySelector('#cx-tools .cx-way.is-key').click();
+    document.querySelector('#cx-tools [data-tool="key"]').click();
     expect(sheet.dataset.focus).toBe('key');
     expect(sheet.querySelector('.editor-title').textContent).toBe('分享金鑰');
     expect(document.activeElement?.id).not.toBe('orbit-key');
@@ -115,7 +126,7 @@ describe('工具', () => {
   it('AI 課表編輯 opens the editor on the week, the AI box above it', () => {
     document.body.dataset.tab = 'tools';
     renderTools();
-    document.querySelector('#cx-tools .cx-way.is-ai').click();
+    document.querySelector('#cx-tools [data-way="ai"]').click();
     expect(document.getElementById('editor-fold-schedule').classList.contains('active')).toBe(true);
     expect(document.querySelector('#editor-fold-schedule #nl-edit-input')).not.toBeNull();
     expect(document.querySelector('#editor-fold-schedule #schedule-grid')).not.toBeNull();

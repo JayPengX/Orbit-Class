@@ -41,10 +41,10 @@ function weeks(now) {
 
 let switchKey = '';
 let seg = null;
-function drawSwitch(both, shown) {
+function drawSwitch(both, shown, now) {
   const box = $('cx-week-switch');
   if (!box) return;
-  const items = both.map(w => ({ id: w.week, label: weekName(w) }));
+  const items = both.map(w => ({ id: w.week, label: whenName(w.monday, now) }));
   const key = JSON.stringify(items);
   if (key !== switchKey || !box.childElementCount) {
     switchKey = key;
@@ -177,7 +177,16 @@ function bellGap(bells, p) {
   const named = (state.applicationData.breakTimes || []).find(b => b.name && b.start && parseTime(b.start) >= parseTime(end) && parseTime(b.start) < parseTime(next));
   return { start: named?.start || end, name: named ? breakLabel(named.name) : '' };
 }
-const weekName = ({ monday, week }) => `${week === '單' ? t('week.odd') : t('week.even')} ${monday.getMonth() + 1}/${monday.getDate()}`;
+const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const weekName = ({ monday, week }) => `${week === '單' ? t('week.odd') : t('week.even')} ${md(monday)}`;
+// A week by when (the switch: 這週 / 下週, from the weekend 下週 / 下下週); which week it is,
+// 單 or 雙 and its days, is the title's line (Jay 12-22: the week in the header line).
+function whenName(monday, now) {
+  const n = Math.round((monday - addDays(now, 1 - (now.getDay() || 7))) / (7 * 86400000));
+  return t(n <= 0 ? 'week.this' : n === 1 ? 'week.next' : 'week.after');
+}
+const lastDay = monday => addDays(monday, hasSaturday() ? 5 : 4);
+const weekLine = (both, shown, wide) => (wide ? `${md(both[0].monday)}–${md(lastDay(both[1].monday))}` : `${shown.week === '單' ? t('week.odd') : t('week.even')} · ${md(shown.monday)}–${md(lastDay(shown.monday))}`);
 const noTimetable = () => kitUI.empty({ icon: 'calendar', title: t('dashboard.noTimetable'), body: t('dashboard.noTimetableBody'), action: { label: t('dashboard.addTimetable'), onTap: () => showOnboardingPrompt({ force: true }) } });
 
 // 調課's section: the swaps kept (any from two weeks back on), then 新增調課.
@@ -228,7 +237,8 @@ export function renderWeek(now = new Date()) {
   // A wide screen has room for both weeks side by side, each under its name: no switch.
   const both2 = Boolean(kit.screenFit().wide);
   $('cx-week-switch').hidden = both2;
-  if (!both2) drawSwitch(both, shown);
+  if (!both2) drawSwitch(both, shown, now);
+  document.querySelector('#panel-week [data-q-nav]')?.setLine?.(weekLine(both, shown, both2));
   if (box) {
     box.classList.toggle('is-both', both2);
     const grids = (both2 ? both : [shown]).map(w => ({ w, parts: drawGrid(w.monday, now) }));

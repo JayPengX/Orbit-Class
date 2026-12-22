@@ -4,8 +4,10 @@ Every feature a person uses in this app, with the code that makes it.
 `test/features.test.js` fails if any mark below disappears, so a refactor cannot
 drop a feature silently (2026-11-03, after the lost-features audit).
 To remove a feature on purpose, delete its line here in the same commit and say why.
-- 今天: the card (the class as a band, the minutes, the day as one row of blocks, then 還有 / 放學 / the next school day as three blocks: `nv-facts`), the day's classes, any school day picked — `src/view-today.js`: `renderHero`, `dayCards`, `pickDay` (its look in css/styles.css)
-- 編輯課表 from 課表's title (a solid button beside it), 工具's 我的課表 and 倒數's 編輯 — `src/shell.js`, `src/tools.js`: `cx-head-edit`, `openPart('editor-fold-schedule')`
+- 今天: the card (in the colour of the class it names, the glow above the page the same; the minutes, the day as one row of blocks, then 還有 / 放學 / the next school day as three blocks: `nv-facts`), the day's classes, any school day picked — `src/view-today.js`: `renderHero`, `heroStyle`, `setGlow`, `dayCards`, `pickDay` (its look in css/styles.css)
+- 編輯課表 from 課表's title (its action), 工具's three ways in (編輯課表, AI 編輯, 拍照匯入) and 倒數's 編輯 — `src/shell.js`, `src/tools.js`: `act`, `heroWays`, `openPart('editor-fold-schedule')`
+- 工具: 課表's parts as tiles with their counts, then 專注飛行 (its flight and time left while one flies), 學校公告, 分享金鑰; the title's line the subjects and classes a week — `src/tools.js`: `tileGrid`, `flightLine`, `toolsLine`
+- 課表's title line says which week is shown (單週 / 雙週) and its days; the switch says 這週 / 下週 — `src/view-week.js`: `weekLine`, `whenName`
 - 編輯課表's other parts as four tiles with their counts (科目與教師, 節次時間, 特殊時段, 倒數活動) — `src/view-editor.js`: `ed-part`, `recount`
 - Countdowns in your own order — `src/view-today.js`: `renderCountdowns`
 - 課表 with 單/雙週 — `src/view-week.js`: `renderWeek`, `單週`
