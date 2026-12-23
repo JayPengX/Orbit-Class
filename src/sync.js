@@ -306,6 +306,9 @@ async function startOrbitOnce() {
     return await startFromPass();
   } finally {
     bootMerging = false;
+    // (The opening's read is a check too: the Pass turning live as Orbit shows the frame, a
+    // moment later, has nothing new to read. Each reopen in Orbit read the account again, 12-23.)
+    lastCheck = Date.now();
   }
 }
 // True until the opening has merged the Pass's copy it opened with: the Pass
@@ -357,6 +360,9 @@ async function startFromPass() {
 // seconds), never on a timer while nobody is looking.
 const ACTIVITY_SYNC_THROTTLE_MS = 8000;
 let lastCheck = 0;
+// (Not while the opening is still reading the Pass, nor a moment after it or another check: Orbit
+// shows a frame it opened while its opening read is on the way.)
+const checkDue = () => !bootMerging && Date.now() - lastCheck > ACTIVITY_SYNC_THROTTLE_MS;
 async function syncTick() {
   if (!q.pass || !navigator.onLine || document.hidden || isEditorDirty()) return false;
   lastCheck = Date.now();
@@ -382,15 +388,16 @@ function startSyncLoop() {
   for (const type of ['click', 'keydown', 'touchstart']) {
     document.addEventListener(
       type,
-      () => Date.now() - lastCheck > ACTIVITY_SYNC_THROTTLE_MS && started && syncTick(),
+      () => started && checkDue() && syncTick(),
       { passive: true }
     );
   }
   document.addEventListener(
     'visibilitychange',
-    () => document.visibilityState === 'visible' && started && syncTick()
+    () => document.visibilityState === 'visible' && started && checkDue() && syncTick()
   );
-  q.on('active', live => live && !bootMerging && syncTick());
+  // (Paused, another device or tab taking it: turning live again reads, however soon.)
+  q.on('active', live => (live ? checkDue() && syncTick() : (lastCheck = 0)));
 }
 
 // The pass's session token for Orbit's AI requests (the Worker needs one).
