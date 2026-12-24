@@ -64,16 +64,14 @@ describe('dashboard update() against the real app', () => {
     expect(text('now-place')).toBe('101');
   });
 
-  // The card's rule (Jay 12-22 "rich hero + glow"): it leads with the class, the minutes and
-  // the room, the whole card in its subject's colour and the page's glow the same.
-  it('in class: the card and the glow in the subject\'s colour, the room, the minutes left, live', () => {
+  // The card's rule (Jay 12-22 "rich hero"): it leads with the class, the minutes and
+  // the room, the whole card in its subject's colour.
+  it('in class: the card in the subject\'s colour, the room, the minutes left, live', () => {
     setSimTime(8, 20); // 30 minutes before 08:50
     window.update();
     const card = document.getElementById('cx-hero');
     const color = card.style.getPropertyValue('--q-hc-b');
     expect(color).toMatch(/^#[0-9a-f]{6}$/);
-    expect(document.body.dataset.tab).toBe('today');
-    expect(document.documentElement.style.getPropertyValue('--q-glow')).toBe(color);
     expect(text('now-place')).toBe('101');
     expect(text('timer-val')).toBe('30分00秒後下課');
     expect(card.querySelector('.nv-live')).not.toBeNull();

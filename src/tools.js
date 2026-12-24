@@ -1,5 +1,5 @@
 // ---- src/tools.js ----
-// 工具 (Jay 12-22 "rich hero + glow"; the family's tools tab, as Money's): the
+// 工具 (Jay 12-22 "rich hero"; the family's tools tab, as Money's): the
 // hero is the three ways to change the timetable (編輯課表; AI 編輯, a
 // sentence; 拍照匯入, a photo: both Orbit AI's, gone with none on the
 // account, kit aiLock), then 課表's parts as tiles, each its count, straight

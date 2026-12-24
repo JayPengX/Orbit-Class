@@ -17,9 +17,9 @@ import { el, button, glyph, nameSize, section } from './ui.js';
 import { getLocale, t } from './strings.js';
 
 // ---- The card ----
-// 今天's hero (Jay 12-22 "rich hero + glow"): the kit's hero card in the colour
+// 今天's hero (Jay 12-22 "rich hero"): the kit's hero card in the colour
 // of the class it names (the one on now, the one coming, the next school
-// day's first), the glow at the top of the page the same colour; a break of
+// day's first); a break of
 // its own indigo for the night (or grey, the cup); nothing to name, the app's
 // colour. On it: the class (its glyph on a well, its name large, the teacher;
 // the room on the right), the time left large, the day as one row of blocks
@@ -32,8 +32,7 @@ const withId = (node, id) => ((node.id = id), node);
 const NIGHT = '#6b71e3';
 const REST = '#8e8e93';
 
-// The card in its colour (kit heroStyle: the colour deep enough for its words, its foot, its words),
-// and the glow with it while 今天 is on screen (the other tabs: the app's).
+// The card in its colour (kit heroStyle: the colour deep enough for its words, its foot, its words).
 let tone = null;
 function paint(card, color) {
   if (!card || color === tone) return;
@@ -43,13 +42,6 @@ function paint(card, color) {
     const at = pair.indexOf(':');
     if (at > 0) card.style.setProperty(pair.slice(0, at).trim(), pair.slice(at + 1).trim());
   }
-}
-let glowAt;
-function glow(color) {
-  const want = document.body.dataset.tab === 'today' && color ? color : null;
-  if (want === glowAt) return;
-  glowAt = want;
-  kitUI.setGlow?.(want);
 }
 
 // "39:54" or "1:02:03" → seconds.
@@ -138,7 +130,6 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   const rest = hero.mode === 'break' && !hero.subject;
   const color = ahead ? subjectLook(f.name).color : hero.subject ? subjectLook(hero.title).color : rest ? (isNight(hero.title, hero.span) ? NIGHT : REST) : null;
   paint($('cx-hero'), color);
-  glow(color);
   const key = [getLocale(), week, hero.mode, hero.kicker, hero.span, hero.title, hero.place, hero.teacher, hero.label, toSecond ? 's' : mins, curIdx, lineKey, hero.mode === 'break' && !hero.subject ? Math.floor(hero.progress || 0) : '', JSON.stringify(hero.strip), JSON.stringify(hero.foot), nextDay?.first?.s, nextDay?.label].join('|');
   if (key === drawn) {
     // (Ticking: only the figure, each second, in place.)

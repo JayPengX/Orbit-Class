@@ -38,7 +38,6 @@ function show(id) {
   if (id === 'week') state.viewWeek = null;
   state.lastListKey = '';
   if (id === 'tools') renderTools();
-  // (Every tab: the glow follows it, 今天's the class's colour, view-today.js.)
   window.update?.();
 }
 
