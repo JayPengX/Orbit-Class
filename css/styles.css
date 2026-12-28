@@ -2975,13 +2975,16 @@ html[data-app] #cx-hero .nv-bar > i {
   background: var(--q-hc-on);
 }
 /* The day as one even row of the short names (Jay 12-17: no line or dots; 12-18: no wider gap
-   for lunch), straight on the card, never a box each (Jay 12-28: a card of boxes looked cheap):
-   done faded, to come in the quiet words, now a solid capsule in the words' colour. */
+   for lunch) on one quiet track, never a box each (Jay 12-28: a card of boxes looked cheap) nor
+   loose on the card (12-28: "I don't like text floating"): done faded, to come in the quiet
+   words, now a solid capsule in the class's colour. */
 html[data-app] #cx-hero .nv-line {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin: 0 -4px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--q-hc-well);
 }
 html[data-app] #cx-hero .nv-stop {
   display: grid;
@@ -3663,15 +3666,9 @@ html[data-app] .editor-sheet .break-name {
   min-height: 44px;
   font-weight: 600;
 }
-/* (A subject's row, a countdown's: the kit's grip, three lines at 22 as every list's (.q-grip),
-   and the open toggle a chevron of the same weight beside it; Jay 12-28: the old ☰ and ⌄ were
+/* (A subject's row, a countdown's: the kit's grip (.q-grip, its reorder: editor-core.js), and
+   the open toggle a chevron of the same weight beside it; Jay 12-28: the old ☰ and ⌄ were
    small and faint next to the rows.) */
-html[data-app] .teacher-drag-handle {
-  width: 40px;
-  height: 44px;
-  margin: -6px -4px -6px 0;
-  color: var(--q-label-3);
-}
 html[data-app] :is(.teacher-drag-handle, .teacher-card-toggle) svg {
   width: 22px;
   height: 22px;
@@ -4214,4 +4211,45 @@ html[data-app] #cx-hero .nv-stop.is-done {
 }
 html[data-app] #cx-hero :is(.nv-facts, .nv-fact, .nv-foot) {
   border-color: var(--q-sep);
+}
+
+/* ---- 一句話改課表 (Jay 12-28: "needs a bit UI improvement"): a quiet card, not a slab of blue
+   (DESIGN §3: AI is quiet): its line with Orbit AI's mark, then a field with its edge and words
+   that read (the hint was 2:1 on its well), the send a round key in the app's colour. ---- */
+html[data-app][data-app] .ed-ask.q-hero-card {
+  gap: 10px;
+  padding: 14px 14px 14px 16px;
+  background: var(--nv-card, var(--q-surface));
+  box-shadow: inset 0 0 0 0.5px var(--q-sep), var(--nv-lift, none);
+  color: var(--q-label);
+}
+html[data-app][data-app] .ed-ask .q-hc-eyebrow {
+  color: var(--q-label-2);
+  font: 600 14px/18px var(--q-font);
+}
+html[data-app][data-app] .ed-ask .ed-ask-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 6px 0 14px;
+  border-radius: 24px;
+  background: var(--q-fill-3);
+  box-shadow: inset 0 0 0 0.5px var(--q-sep);
+}
+html[data-app][data-app] .ed-ask .ed-ask-pill:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--q-accent);
+}
+html[data-app][data-app] .ed-ask-pill input {
+  color: var(--q-label);
+  font: 400 16px/1.25 var(--q-font);
+}
+html[data-app][data-app] .ed-ask-pill input::placeholder {
+  color: var(--q-label-2);
+}
+html[data-app][data-app] .ed-ask-send {
+  width: 36px;
+  height: 36px;
+  background: var(--q-accent);
+  color: #fff;
 }

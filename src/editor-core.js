@@ -2,6 +2,7 @@
 // The schedule editor's main open/close/save flow and its confirmation
 // sheets (unsaved-changes, delete-row); the other editor-*.js modules own
 // one specific sub-form each and are driven from here.
+import * as kitUI from '#kit/ui.mjs';
 import { state } from './state.js';
 import { closeTestPanel, setOverlayVisible } from './dashboard.js';
 import { getCountdownEvents } from './data.js';
@@ -398,159 +399,31 @@ function refreshCountdownMoveButtons() {
     }
   });
 }
-function getEditorScrollContainer(handle) {
-  const sheet = handle.closest('.editor-sheet');
-  if (!sheet) return null;
-  const body = sheet.querySelector('#editor-sheet-body');
-  const activeFold = sheet.querySelector('details.editor-fold.active .editor-fold-body');
-  const candidates = [activeFold, body, sheet].filter(Boolean);
-  for (const candidate of candidates) {
-    if (candidate.scrollHeight > candidate.clientHeight) return candidate;
-  }
-  return body || sheet;
-}
-function autoScrollEditorWhileDragging(handle, clientY) {
-  const scroller = getEditorScrollContainer(handle);
-  if (!scroller) return;
-  const bounds = scroller.getBoundingClientRect();
-  const edge = 72;
-  const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-  if (clientY < bounds.top + edge) {
-    scroller.scrollTop = Math.max(
-      0,
-      scroller.scrollTop - Math.ceil((bounds.top + edge - clientY) / 4)
-    );
-  } else if (clientY > bounds.bottom - edge) {
-    scroller.scrollTop = Math.min(
-      maxScroll,
-      scroller.scrollTop + Math.ceil((clientY - (bounds.bottom - edge)) / 4)
-    );
-  }
-}
-// Shared vertical drag-to-reorder for editor list rows (teacher cards, countdown
-// events): drags `row` by the handle matching `handleSelector`, reordering it among
-// its siblings matching `siblingsSelector`, auto-scrolling the editor sheet near its
-// edges, and calling `onMove` (if given) after every reorder and once dragging ends.
-//
-// The handle keeps touch-action:none permanently (see its CSS) - reordering has to
-// own the whole gesture, since Chromium (confirmed by hand: toggling touch-action
-// after touchstart does nothing) decides once, at the very first touch, whether a
-// touch sequence is allowed to scroll natively at all, before any JS ever runs.
-// Because of that, a touch on the handle used to always start reordering, even a
-// fast swipe through it meant only to scroll the list (reported as "it happens
-// when I am scrolling").
-//
-// On touch, a press now only arms real reordering after HOLD_MS of holding still
-// (the same idea Sortable.js's touch `delay` option uses). If the finger instead
-// moves past MOVE_THRESHOLD_PX before that - a swipe, not a hold-and-grab - this
-// scrolls the editor sheet by hand for the rest of that gesture instead: touch-
-// action:none already told the browser not to do it natively, so nothing else
-// will. A mouse press has no such conflict (there's no separate mouse gesture
-// fighting for the same button) and arms immediately, exactly as before.
+// Editor list rows (teacher cards, countdown events) put in order the family's one way (Jay
+// 12-28: "make Orbit Sport settings's ordering tool as kit default … apply to all including the
+// class"): the kit's reorder, as Sports' 我的設定, Transit's and Money's lists. The row's grip is
+// the kit's (.q-grip, three lines); held, the row lifts and follows the finger, the others slide
+// aside on a spring and it settles where it's let go; a swipe through the grip still scrolls.
+// The DOM is already in its new order when `onMove` runs (the list's numbers, the period menus).
+let rowKeys = 0;
 function bindEditorDragReorder(row, handleSelector, siblingsSelector, onMove) {
   const handle = row.querySelector(handleSelector);
   if (!handle || handle.dataset.bound) return;
   handle.dataset.bound = '1';
-  handle.style.touchAction = 'none';
-  const MOVE_THRESHOLD_PX = 8;
-  const HOLD_MS = 150;
-  let tracking = false;
-  let engaged = false;
-  let scrolling = false;
-  let pointerType = 'mouse';
-  let startX = 0;
-  let startY = 0;
-  let lastY = 0;
-  let scrollFrame = 0;
-  let armTimer = 0;
-  const reorderTo = clientY => {
-    lastY = clientY;
-    autoScrollEditorWhileDragging(handle, clientY);
-    const siblings = [...document.querySelectorAll(siblingsSelector)].filter(item => item !== row);
-    const target = siblings.find(
-      item => clientY < item.getBoundingClientRect().top + item.offsetHeight / 2
-    );
-    if (target) target.parentElement.insertBefore(row, target);
-    else if (siblings.length) siblings[siblings.length - 1].parentElement.appendChild(row);
-    onMove?.();
+  handle.classList.add('q-grip');
+  handle.setAttribute('data-no-sheet-swipe', '');
+  if (!row.dataset.qKey) row.dataset.qKey = `r${++rowKeys}`;
+  const item = siblingsSelector.trim().split(/\s+/).pop();
+  // (Wired once on the list, by delegation, once the row is in it.)
+  const wire = () => {
+    const box = row.parentElement;
+    if (!box) return;
+    if (box.__edReorder) return;
+    box.__edReorder = true;
+    kitUI.reorder(box, { items: `:scope > ${item}`, onChange: () => onMove?.() });
   };
-  const engage = () => {
-    if (!tracking || engaged || scrolling) return;
-    engaged = true;
-    row.classList.add('is-dragging');
-    scrollFrame = requestAnimationFrame(autoScroll);
-  };
-  const move = event => {
-    if (!tracking) return;
-    event.preventDefault();
-    if (engaged) {
-      reorderTo(event.clientY);
-      return;
-    }
-    if (scrolling) {
-      const scroller = getEditorScrollContainer(handle);
-      if (scroller) scroller.scrollTop -= event.clientY - lastY;
-      lastY = event.clientY;
-      return;
-    }
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-    if (dx * dx + dy * dy < MOVE_THRESHOLD_PX * MOVE_THRESHOLD_PX) return;
-    clearTimeout(armTimer);
-    if (pointerType === 'touch') {
-      scrolling = true;
-      lastY = event.clientY;
-    } else {
-      engage();
-      reorderTo(event.clientY);
-    }
-  };
-  const autoScroll = () => {
-    if (!engaged) return;
-    const scroller = getEditorScrollContainer(handle);
-    const before = scroller?.scrollTop || 0;
-    autoScrollEditorWhileDragging(handle, lastY);
-    if (scroller && scroller.scrollTop !== before) reorderTo(lastY);
-    scrollFrame = requestAnimationFrame(autoScroll);
-  };
-  const finish = event => {
-    if (!tracking) return;
-    tracking = false;
-    scrolling = false;
-    clearTimeout(armTimer);
-    if (engaged) {
-      engaged = false;
-      row.classList.remove('is-dragging');
-      cancelAnimationFrame(scrollFrame);
-    }
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', finish);
-    window.removeEventListener('pointercancel', finish);
-    window.removeEventListener('blur', finish);
-    if (event?.pointerId !== undefined && handle.hasPointerCapture?.(event.pointerId)) {
-      handle.releasePointerCapture(event.pointerId);
-    }
-    onMove?.();
-  };
-  handle.addEventListener('pointerdown', event => {
-    if (event.button !== undefined && event.button !== 0) return;
-    event.preventDefault();
-    tracking = true;
-    engaged = false;
-    scrolling = false;
-    pointerType = event.pointerType;
-    startX = event.clientX;
-    startY = event.clientY;
-    lastY = event.clientY;
-    handle.setPointerCapture?.(event.pointerId);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', finish);
-    window.addEventListener('pointercancel', finish);
-    window.addEventListener('blur', finish);
-    armTimer = setTimeout(engage, pointerType === 'touch' ? HOLD_MS : 0);
-  });
-  handle.addEventListener('pointerup', finish);
-  handle.addEventListener('pointercancel', finish);
+  if (row.parentElement) wire();
+  else queueMicrotask(wire);
 }
 function bindCountdownDrag(row) {
   bindEditorDragReorder(row, '.teacher-drag-handle', '#countdown-event-list .countdown-event-row');
