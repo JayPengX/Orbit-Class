@@ -2828,9 +2828,10 @@ select.cx-input {
 /* ---- 今天's card (Jay 12-22 "rich hero + glow"): the kit's hero card in the
    colour of the class it names (view-today.js paint: kit heroStyle), the glow
    above the page the same. On it everything is the card's own: its words
-   (--q-hc-on) and quiet words, and wells (--q-hc-well) for the day's blocks,
-   the facts and the class after; the block now in the words' colour. One
-   look in light and dark. ---- */
+   (--q-hc-on) and quiet words; the class's glyph and its time's bar on wells
+   (--q-hc-well); the day's names, the facts and the class after straight on
+   the card, parted by hairlines, never a box each (Jay 12-28). One look in
+   light and dark. ---- */
 html[data-app] #cx-hero {
   cursor: pointer;
 }
@@ -2932,8 +2933,7 @@ html[data-app] #cx-hero .nv-title {
   font: 700 26px/32px var(--q-font);
   letter-spacing: -0.015em;
 }
-/* The time left, large and heavy as Weather's temperature, the words after it small; the
-   clock it ends at on the right. */
+/* The time left, large and heavy as Weather's temperature, the words after it small. */
 html[data-app] #cx-hero .nv-time {
   display: flex;
   align-items: flex-end;
@@ -2957,107 +2957,121 @@ html[data-app] #cx-hero .nv-big .nv-unit {
   color: var(--q-hc-quiet);
   font: 600 17px/1 var(--q-font);
 }
-html[data-app] #cx-hero .nv-until {
-  display: grid;
-  flex: none;
-  justify-items: end;
-  gap: 2px;
-  padding-bottom: 6px;
+/* The class's own time as a slim bar under the countdown: how far through it is (the hours are
+   on the top line, so the clock it ends at isn't said twice). */
+html[data-app] #cx-hero .nv-bar {
+  position: relative;
+  height: 4px;
+  margin-top: -2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--q-hc-well);
 }
-html[data-app] #cx-hero .nv-until small {
-  color: var(--q-hc-quiet);
-  font: 600 13px/16px var(--q-font);
+html[data-app] #cx-hero .nv-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p, 0%);
+  border-radius: inherit;
+  background: var(--q-hc-on);
 }
-html[data-app] #cx-hero .nv-until b {
-  font: 700 22px/24px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-/* The day as one even row of blocks, the short name in each (Jay 12-17: no line or dots;
-   12-18: no wider gap for lunch): to come on a well, done on a fainter one, now solid in the
-   words' colour. */
+/* The day as one even row of the short names (Jay 12-17: no line or dots; 12-18: no wider gap
+   for lunch), straight on the card, never a box each (Jay 12-28: a card of boxes looked cheap):
+   done faded, to come in the quiet words, now a solid capsule in the words' colour. */
 html[data-app] #cx-hero .nv-line {
   display: flex;
-  align-items: stretch;
-  gap: 5px;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -4px;
 }
 html[data-app] #cx-hero .nv-stop {
   display: grid;
   flex: 1 1 0;
   place-items: center;
   min-width: 0;
-  min-height: 38px;
+  min-height: 30px;
   margin: 0;
   padding: 0 2px;
   border: 0;
-  border-radius: 10px;
-  background: var(--q-hc-well);
-  color: var(--q-hc-on);
+  border-radius: 15px;
+  background: none;
+  color: var(--q-hc-quiet);
   font: inherit;
   cursor: pointer;
 }
 html[data-app] #cx-hero .nv-stop small {
   overflow: hidden;
   max-width: 100%;
-  font: 700 13px/16px var(--q-font);
+  font: 600 14px/18px var(--q-font);
   white-space: nowrap;
   text-overflow: clip;
 }
 html[data-app] #cx-hero .nv-stop.is-done {
-  background: color-mix(in srgb, var(--q-hc-well) 40%, var(--q-hc-b));
-  color: var(--q-hc-quiet);
+  color: var(--q-hc-on);
+  opacity: 0.5;
 }
 html[data-app] #cx-hero .nv-stop.is-now {
   background: var(--q-hc-on);
   color: var(--q-hc-a);
 }
-/* Under it three facts as equal wells, a small label over each value (Jay 12-18: one grey
-   sentence was hard to read): how many are left, when school's out, the next day's first. */
+html[data-app] #cx-hero .nv-stop.is-now small {
+  font-weight: 700;
+}
+/* Under a hairline the day's three facts side by side, a small label over each value (Jay
+   12-18: one grey sentence was hard to read): how many are left, when school's out, the next
+   day's first. Divided by space and hairlines, not boxes. */
 html[data-app] #cx-hero .nv-facts {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 5px;
+  padding-top: 12px;
+  border-top: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
 }
 html[data-app] #cx-hero .nv-fact {
   display: grid;
-  align-content: center;
-  justify-items: center;
+  align-content: start;
   gap: 2px;
   min-width: 0;
-  padding: 8px 6px;
-  border-radius: 12px;
-  background: var(--q-hc-well);
-  text-align: center;
+  padding: 0 10px;
+  border-left: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
+}
+html[data-app] #cx-hero .nv-fact:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 html[data-app] #cx-hero .nv-fact small {
   color: var(--q-hc-quiet);
-  font: 600 12px/15px var(--q-font);
+  font: 600 13px/16px var(--q-font);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 html[data-app] #cx-hero .nv-fact b {
   max-width: 100%;
-  font: 700 16px/20px var(--q-font);
+  font: 700 18px/23px var(--q-font);
   overflow-wrap: anywhere;
 }
 html[data-app] #cx-hero .nv-fact.num b {
   font-variant-numeric: tabular-nums;
 }
-/* The class after (or the next day's first) on a well of its own: its subject's tile, when
-   over its name, the room on the right (wrapping, never cut). A tap opens it. */
+/* The class after (or the next day's first) as the card's last line, a hairline over it: its
+   subject's tile, when over its name, the room on the right (wrapping, never cut). A tap opens it. */
 html[data-app] #cx-hero .nv-foot {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   margin: 0;
-  padding: 10px 14px 10px 10px;
+  padding: 12px 0 0;
   border: 0;
-  border-radius: 14px;
-  background: var(--q-hc-well);
+  border-top: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
+  border-radius: 0;
+  background: none;
   color: var(--q-hc-on);
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+html[data-app] #cx-hero .nv-facts + .nv-foot {
+  margin-top: 2px;
 }
 html[data-app] #cx-hero .nv-foot-text {
   display: grid;
@@ -3105,10 +3119,7 @@ html[data-app] #cx-hero .nv-foot-note {
   html[data-app] #cx-hero .nv-big .nv-unit {
     font-size: 15px;
   }
-  html[data-app] #cx-hero .nv-until b {
-    font-size: 18px;
-  }
-  html[data-app] #cx-hero .nv-stop small {
+    html[data-app] #cx-hero .nv-stop small {
     font-size: 11px;
   }
   html[data-app] #cx-hero .nv-fact b {
@@ -3652,24 +3663,29 @@ html[data-app] .editor-sheet .break-name {
   min-height: 44px;
   font-weight: 600;
 }
-/* (A subject's row: the reorder grip quiet, the open toggle a plain chevron.) */
+/* (A subject's row, a countdown's: the kit's grip, three lines at 22 as every list's (.q-grip),
+   and the open toggle a chevron of the same weight beside it; Jay 12-28: the old ☰ and ⌄ were
+   small and faint next to the rows.) */
 html[data-app] .teacher-drag-handle {
-  color: var(--q-label-4, var(--q-label-3));
-  font-size: 14px;
+  width: 40px;
+  height: 44px;
+  margin: -6px -4px -6px 0;
+  color: var(--q-label-3);
+}
+html[data-app] :is(.teacher-drag-handle, .teacher-card-toggle) svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 html[data-app][data-app] .teacher-card-toggle {
+  width: 36px;
+  height: 36px;
   background: none;
-  color: var(--q-label-3);
-  font-size: 0;
-}
-html[data-app] .teacher-card-toggle::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
+  color: var(--q-label-2);
 }
 html[data-app] #schedule-grid .schedule-day-row {
   grid-template-columns: 58px minmax(0, 1fr);

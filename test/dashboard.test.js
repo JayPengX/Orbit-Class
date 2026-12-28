@@ -77,6 +77,16 @@ describe('dashboard update() against the real app', () => {
     expect(card.querySelector('.nv-live')).not.toBeNull();
   });
 
+  // (Jay 12-28: the card said its end twice, 下課 10:00 beside the hours on its top line; now
+  // a bar of how far through the class it is, and no second clock.)
+  it('in class: how far through it is as a bar, the end said once', () => {
+    setSimTime(8, 20); // 20 of 08:00-08:50's 50 minutes
+    window.update();
+    const card = document.getElementById('cx-hero');
+    expect(card.querySelector('.nv-until')).toBeNull();
+    expect(parseFloat(document.getElementById('cx-bar').style.getPropertyValue('--p'))).toBeCloseTo(40, 0);
+  });
+
   it('the day as one line: a dot per class, the one now ringed, the ones done faded', () => {
     setSimTime(9, 30);
     window.update();

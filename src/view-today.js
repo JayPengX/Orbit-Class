@@ -110,6 +110,27 @@ function dayLine(rows, week, now, curIdx, date) {
   return el('div', 'nv-line', stops);
 }
 
+// How far through its hours (the top line's 09:10–10:00) the card's class, or its rest, is: 0–1,
+// or null when the card isn't counting down through one (a break before a class, a day off).
+const clockSecs = hm => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '').trim());
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 : null;
+};
+export function spanShare(hero, now = new Date()) {
+  if (!hero?.timer || !(hero.mode === 'class' || (hero.mode === 'break' && !hero.subject))) return null;
+  const [a, b] = String(hero.span || '').split(/[–-]/).map(clockSecs);
+  if (a == null || b == null) return null;
+  const day = 86400;
+  const len = (b - a + day) % day;
+  if (!len) return null;
+  const at = (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() - a + day) % day;
+  return at > len ? null : at / len;
+}
+function setBar(hero, now) {
+  const p = spanShare(hero, now);
+  $('cx-bar')?.style.setProperty('--p', `${((p ?? 0) * 100).toFixed(2)}%`);
+}
+
 let drawn = '';
 // dashboard.js asks every second; drawn again only when what it shows changed
 // (the minute, the period, the day's line).
@@ -134,6 +155,7 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
   if (key === drawn) {
     // (Ticking: only the figure, each second, in place.)
     if (toSecond) $('timer-val')?.replaceChildren(...bigTime(total, hero.timer.label, true).childNodes);
+    setBar(hero, now);
     return;
   }
   drawn = key;
@@ -149,10 +171,11 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
       : rest
         ? lead(isNight(hero.title, hero.span) ? moonIcon() : breakIcon(), hero.title, hero.span, 'cx-span', '')
         : withId(el('strong', 'nv-title', hero.title), 'now-name');
-  // The time left, and beside it the clock it ends at (下課 11:00, 結束 05:30).
+  // The time left, and under it a slim bar of how far through the class (or the rest) it is;
+  // the hours are on the top line, so the clock it ends at isn't said a second time.
   const big = hero.timer ? bigTime(total, hero.timer.label, toSecond) : null;
-  const until = String(hero.span || '').split(/[–-]/)[1]?.trim();
-  const time = big ? el('div', 'nv-time', [big, until && (hero.subject || rest) ? el('span', 'nv-until', [el('small', '', hero.subject ? L('下課', 'Ends') : L('結束', 'Ends')), el('b', 'num', until)]) : null]) : null;
+  const time = big ? el('div', 'nv-time', [big]) : null;
+  const bar = big && spanShare(hero, now) != null ? withId(el('div', 'nv-bar', [el('i')]), 'cx-bar') : null;
 
   // The line, and under it three facts as equal blocks in its shape, a small label over each
   // value (Jay 12-18: one grey sentence and a second under it were hard to read): how many
@@ -184,7 +207,8 @@ export function renderHero(hero, { today = [], week = '', nextDay = null, now = 
       parts.length ? el('span', 'nv-foot-end', parts.at(-1)) : null
     ]);
   }
-  box.replaceChildren(...[top, main, time, line, end, foot].filter(Boolean));
+  box.replaceChildren(...[top, main, time, bar, line, end, foot].filter(Boolean));
+  setBar(hero, now);
 }
 
 // ---- A day's classes (今天's list) ----
