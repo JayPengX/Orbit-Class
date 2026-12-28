@@ -4179,3 +4179,39 @@ html[data-app][data-app][data-app][data-app] .cx-cd :is(.cx-cd-top small, .cx-cd
 html[data-app][data-app][data-app][data-app] .cx-cd .cx-cd-big :is(b, em) { color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); font-weight: 700; }
 html[data-app][data-app][data-app][data-app] .cx-cd .cx-cl-icon { background: color-mix(in oklab, var(--subject) 22%, transparent); color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); }
 :root[data-app][data-app][data-app][data-app][data-app][data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-when, .cx-cl-till) { color: var(--q-label-2); }
+
+/* ---- 今天's card is the family's card, not a slab of colour (Jay 12-28: "不好看是因為大大的
+   色塊"): the class's colour from the top-left corner fading into the card, as Sports' team heads
+   (12-20 漸層); the words the page's own; the colour kept where it means something: the glyph's
+   tile, the class now, the time's bar, the live dot. (heroStyle writes the colours on the card
+   itself, so its words are set again on what's inside it.) ---- */
+html[data-app][data-app] #cx-hero {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--q-hc-b) 38%, var(--nv-card, var(--q-surface))) 0%, color-mix(in srgb, var(--q-hc-b) 10%, var(--nv-card, var(--q-surface))) 55%, var(--nv-card, var(--q-surface)) 100%);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--q-hc-b) 45%, transparent), var(--nv-lift, none);
+  color: var(--q-label);
+}
+html[data-app] #cx-hero > * {
+  --q-hc-on: var(--q-label);
+  --q-hc-quiet: var(--q-label-2);
+  --q-hc-well: var(--q-fill-3);
+  color: var(--q-label);
+}
+html[data-app] #cx-hero .nv-live {
+  background: var(--q-hc-b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-hc-b) 28%, transparent);
+}
+html[data-app] #cx-hero .nv-mark {
+  background: var(--q-hc-b);
+  color: #fff;
+}
+html[data-app] #cx-hero .nv-bar > i,
+html[data-app] #cx-hero .nv-stop.is-now {
+  background: var(--q-hc-b);
+  color: #fff;
+}
+html[data-app] #cx-hero .nv-stop.is-done {
+  color: var(--q-label-2);
+}
+html[data-app] #cx-hero :is(.nv-facts, .nv-fact, .nv-foot) {
+  border-color: var(--q-sep);
+}
