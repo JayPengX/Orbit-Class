@@ -81,7 +81,7 @@ document.addEventListener('keydown', event => {
     closeTransferSheet();
 });
 
-// The next school day after `day`, for the card's foot once today is over.
+// The next school day after `day`, for the card once today is over.
 // The next day with classes, past any national holiday (國慶日補假 on a
 // Friday: Monday's first class, not Friday's) and the whole of 暑假 (two
 // months: 7/1, 開學 8/31).
@@ -119,7 +119,6 @@ function newsNow(now) {
 window.addEventListener('class-school', () => (newsAt = 0));
 
 let heroTarget = null;
-let footTarget = null; // the class along the card's foot
 // The day 今天 was last drawn for. A new day since (the phone slept through
 // midnight with Class kept open in Orbit, so no tick saw the day end): 今天
 // starts from today again and 課表 from the coming week, as on an opening.
@@ -179,14 +178,12 @@ function update() {
   }
 
   const hero = heroView(viewModel, { now, week, todaySchedule, nextDay, holiday });
-  // What a tap on the card opens: the class it names, else the one along its
-  // foot (today's next, or the next school day's first); none, not a button.
+  // What a tap on the card opens: the class it names (now, next, or the next school day's first); none, not a button.
   const today = window.MANUALLY_TEST ? null : new Date();
-  heroTarget = viewModel.curIdx >= 0 ? { c: todaySchedule[viewModel.curIdx], date: today } : viewModel.nxtIdx >= 0 && viewModel.isSchoolDay && !viewModel.isDayFinished ? { c: todaySchedule[viewModel.nxtIdx], date: today } : nextDay?.first && hero.foot?.name ? { c: nextDay.first, date: window.MANUALLY_TEST ? null : nextDay.date } : null;
-  // The foot (接著 / 下一節 / 明天) opens the class it names, not the card's.
-  footTarget = hero.footAt === 'next' && nextDay?.first ? { c: nextDay.first, date: window.MANUALLY_TEST ? null : nextDay.date } : Number.isInteger(hero.footAt) && todaySchedule?.[hero.footAt] ? { c: todaySchedule[hero.footAt], date: today } : null;
+  const named = viewModel.curIdx >= 0 ? viewModel.curIdx : hero.subject ? viewModel.nxtIdx : -1;
+  heroTarget = named >= 0 ? { c: todaySchedule[named], date: today } : hero.next ? { c: nextDay.first, date: window.MANUALLY_TEST ? null : nextDay.date } : null;
   setHeroTappable(Boolean(heroTarget));
-  renderHero(hero, { today: todaySchedule, week, nextDay, now, curIdx: viewModel.curIdx, date: today });
+  renderHero(hero);
 
   // As the break before a class starts (five minutes before, after a long
   // one): a notice (once per class; not in test mode), only in its own
@@ -202,14 +199,14 @@ function update() {
   bookWeek(window.MANUALLY_TEST ? new Date() : now);
 
   // The lists are drawn again only when what they show moved on (the period,
-  // the day, the week chosen, the tab, the minute on 課表's grid).
+  // the day, the week chosen, the tab, the minute).
   const tab = document.body.dataset.tab;
-  const minute = tab === 'week' ? Math.floor(now.getTime() / 60_000) : '';
-  const listKey = `${window.MANUALLY_TEST ? 'T' : 'R'}-${now.toDateString()}-${curDay}-${week}-${viewModel.curIdx}-${viewModel.nxtIdx}-${viewModel.activeBreakName}-${viewModel.isDayFinished}-${state.viewDay}-${state.viewDate?.toDateString() || ''}-${state.viewWeek}-${tab}-${hero.through}-${minute}`;
+  const minute = Math.floor(now.getTime() / 60_000);
+  const listKey = `${window.MANUALLY_TEST ? 'T' : 'R'}-${now.toDateString()}-${curDay}-${week}-${viewModel.curIdx}-${viewModel.nxtIdx}-${viewModel.activeBreakName}-${viewModel.isDayFinished}-${state.viewDay}-${state.viewDate?.toDateString() || ''}-${state.viewWeek}-${tab}-${minute}`;
   if (state.lastListKey !== listKey) {
     state.lastListKey = listKey;
     if (tab === 'week') renderWeek(now);
-    else renderTodayList({ week, through: hero.through, curDay, now });
+    else renderTodayList({ week, curDay, now });
   }
 }
 
@@ -290,13 +287,9 @@ window.openTestPanel = openTestPanel; // testsim-runtime.js's patchPanelOpeners(
 // callers go through window.openTestPanel() rather than the bare function) - it
 // needs the real function bound here first, or it wraps undefined.
 window.toggleTestPanel = toggleTestPanel;
-// The card opens the class it shows (as a row does); a dot on its line opens
-// its own class (view-today.js); its foot, the class the foot names.
+// The card opens the class it shows, as a row does.
 const hero = document.getElementById('cx-hero');
-const openHero = event => {
-  if (footTarget && event?.target?.closest?.('.nv-foot')) return openModal(footTarget.c, { date: footTarget.date });
-  if (heroTarget) openModal(heroTarget.c, { date: heroTarget.date });
-};
+const openHero = () => heroTarget && openModal(heroTarget.c, { date: heroTarget.date });
 function setHeroTappable(on) {
   if (!hero || hero.hasAttribute('role') === on) return;
   if (on) hero.setAttribute('role', 'button');
@@ -305,8 +298,7 @@ function setHeroTappable(on) {
   hero.classList.toggle('is-still', !on);
 }
 hero?.addEventListener('click', openHero);
-// (Keys on the card itself; a dot or the foot is a button of its own.)
-hero?.addEventListener('keydown', event => event.target === hero && (event.key === 'Enter' || event.key === ' ') && (event.preventDefault(), openHero()));
+hero?.addEventListener('keydown', event => (event.key === 'Enter' || event.key === ' ') && (event.preventDefault(), openHero()));
 window.update = update; // testsim-runtime.js monkey-patches this; every
 // cross-module caller goes through window.update() to see that patch.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classesLeft, classStartingSoon, computeDashboardViewModel, heroView, noticeLead } from '../src/schedule-calc.js';
+import { classStartingSoon, computeDashboardViewModel, heroView, noticeLead } from '../src/schedule-calc.js';
 
 // A 3-period Monday with one split (單/雙 week) class in the middle, and the
 // default 打掃時間 break sitting exactly between periods 0 and 1 - same
@@ -280,54 +280,32 @@ describe('classStartingSoon', () => {
 
 describe('heroView: the card says one thing', () => {
   const hero = (now, extra = {}) => heroView(compute(now), { now, week: '單', todaySchedule, ...extra });
-  it('in class: the class, the time left, the next class along the foot', () => {
+  it('in class: the class, the time left', () => {
     const h = hero(at(8, 20));
-    expect(h).toMatchObject({ mode: 'class', kicker: '第 1 節 · 上課中', span: '08:00–08:50', title: '數學', teacher: '王老師', place: '101' });
+    expect(h).toMatchObject({ mode: 'class', kicker: '第 1 節 · 上課中', title: '數學', teacher: '王老師', place: '101', next: null });
     expect(h.timer).toEqual({ value: '30:00', label: '後下課' });
-    expect(h.foot).toEqual({ label: '下一節', name: '國文', subject: '國文', time: '09:10', teacher: '李老師', place: '102', sub: '李老師 · 102' });
-    expect(h.footAt).toBe(1);
   });
-  it('footAt names the class along the foot, so a tap on 接著 opens that one', () => {
-    expect(hero(at(9, 5)).footAt).toBe(2); // break: card 國文, foot 接著 英文
-    expect(hero(at(10, 5)).footAt).toBeNull(); // the last class: a note, nothing to open
-    expect(hero(at(12, 0), { nextDay: { label: '明天', first: todaySchedule[0], week: '雙' } }).footAt).toBe('next');
-    expect(hero(at(12, 0)).footAt).toBeNull();
-  });
-  it('on a break: the class coming is the card, the break on its top line, the class after along the foot', () => {
+  it('on a break: the class coming, the break named over it', () => {
     const h = hero(at(10, 5, 7));
-    expect(h).toMatchObject({ mode: 'break', kicker: '下課 · 接著第 3 節', span: '10:10–11:00', title: '英文', teacher: '林老師' });
+    expect(h).toMatchObject({ mode: 'break', kicker: '下課 · 接著第 3 節', title: '英文', teacher: '林老師' });
     expect(h.timer).toEqual({ value: '4:53', label: '後上課' });
     expect(Math.round(h.progress)).toBe(51);
-    expect(h.foot).toEqual({ note: '最後一節，11:00 放學' });
+  });
+  it('before the first class: its last hour', () => {
+    expect(hero(at(7, 30))).toMatchObject({ mode: 'before', title: '數學', progress: 50 });
+    expect(hero(at(6, 30)).progress).toBe(0);
   });
   it('a break that stands on its own is the card, with the time until it ends', () => {
     const night = [{ name: '就寢時間', start: '22:00', end: '06:00' }];
     const now = at(23, 0);
     const h = heroView(compute(now, { breakTimes: night }), { now, week: '單', todaySchedule, nextDay: { label: '明天', first: todaySchedule[0], week: '雙' } });
-    expect(h).toMatchObject({ mode: 'break', title: '就寢時間', span: '22:00–06:00' });
+    expect(h).toMatchObject({ mode: 'break', title: '就寢時間', kicker: '22:00–06:00', subject: '' });
     expect(h.timer.label).toBe('後結束');
-    expect(h.foot).toEqual({ label: '明天', name: '數學', subject: '數學', time: '08:00', teacher: '王老師', place: '101', sub: '王老師 · 101' });
   });
-  it('the day over: its state, and the next school day along the foot', () => {
+  it('the day over: its state, and when the next school day starts', () => {
     const h = hero(at(12, 0), { nextDay: { label: '明天', first: todaySchedule[1], week: '雙' } });
     expect(h).toMatchObject({ mode: 'off', title: '放學時間', timer: null, progress: null });
-    expect(h.foot).toMatchObject({ label: '明天', name: '公民' });
-    expect(h).toMatchObject({ through: -1, strip: null });
-  });
-  it('names the classes it shows (the list goes on after them), and the day as a strip', () => {
-    const inClass = hero(at(9, 30));
-    expect(inClass.through).toBe(2);
-    expect(inClass.strip).toEqual({ left: 2, end: '11:00', chips: [{ name: '數學', start: '08:00', state: 'done' }, { name: '國文', start: '09:10', state: 'now' }, { name: '英文', start: '10:10', state: 'ahead' }] });
-    expect(hero(at(7, 0)).through).toBe(1);
-  });
-});
-
-describe('classesLeft', () => {
-  it('counts the classes not over yet, the one on now included', () => {
-    expect(classesLeft(todaySchedule, at(7, 0))).toBe(3);
-    expect(classesLeft(todaySchedule, at(9, 30))).toBe(2);
-    expect(classesLeft(todaySchedule, at(10, 0))).toBe(1);
-    expect(classesLeft(todaySchedule, at(11, 0))).toBe(0);
-    expect(classesLeft(null, at(9, 0))).toBe(0);
+    expect(h.next).toEqual({ label: '明天', time: '09:10', name: '公民' });
+    expect(hero(at(12, 0)).next).toBeNull();
   });
 });

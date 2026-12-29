@@ -4,7 +4,7 @@ Every feature a person uses in this app, with the code that makes it.
 `test/features.test.js` fails if any mark below disappears, so a refactor cannot
 drop a feature silently (2026-11-03, after the lost-features audit).
 To remove a feature on purpose, delete its line here in the same commit and say why.
-- 今天: the card (in the colour of the class it names; the minutes and how far through the class (`nv-bar`, `spanShare`), the day as one row of names, then 還有 / 放學 / the next school day under a hairline: `nv-facts`), the day's classes, any school day picked — `src/view-today.js`: `renderHero`, `heroStyle`, `dayCards`, `pickDay` (its look in css/styles.css)
+- 今天: what's on now and the time left on a ring, the whole day's classes in one list (上課中, 12 分後, 放學; the finished ones folded into one row that opens), any school day picked — `src/view-today.js`: `renderHero`, `ringWords`, `dayRows`, `doneOpen`, `pickDay` (its look in css/styles.css)
 - 編輯課表 from 課表's title (its action), 工具's three ways in (編輯課表, AI 編輯, 拍照匯入) and 倒數's 編輯 — `src/shell.js`, `src/tools.js`: `act`, `heroWays`, `openPart('editor-fold-schedule')`
 - 工具: 課表's parts as tiles with their counts, then 專注飛行 (its flight and time left while one flies), 學校公告, 分享金鑰; the title's line the subjects and classes a week — `src/tools.js`: `tileGrid`, `flightLine`, `toolsLine`
 - 課表's title line says which week is shown (單週 / 雙週) and its days; the switch says 這週 / 下週 — `src/view-week.js`: `weekLine`, `whenName`
@@ -25,6 +25,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - A to-do opens over 待辦's list, the list drawn again as it changes — `src/todos.js`: `openTodoSheet(x, { onSaved: draw })`
 - 學校公告摘要 (only the ones for this student) — `src/school-news.js`: `openSchoolPicker`, `renderSchoolNews`, `forMe`, `/class-news`
 - 學校公告 as a notice: the school watched with the Worker from the newest one the phone has, a tap opens them all (#news) — `src/school-news.js`, `src/sync.js`: `export function newsWatch`, `function setNewsNotice`, `const fromNotice`
-- 問我的課表 knows the countdowns still to come (name and days only) — `src/class-ask.js`: `askFacts`
-- 問我的課表 is a chat: each follow-up asked with this visit's earlier turns (Jay 12-07) — `src/class-ask.js`: `function threadOf`, `said?.add(question, line)`
 - Told, not only asked (Jay 11-14): 「開始專注飛行 50 分鐘」 in the AI box opens 專注飛行 on that length, 「加段考倒數 11/30」 offers the countdown to 套用; read by code (kit act.mjs), no AI call — `src/act.js`, `src/editor-nl-edit.js`: `readClassAct`, `startFocus`, `withCountdown`

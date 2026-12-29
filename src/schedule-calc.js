@@ -265,11 +265,6 @@ export function noticeLead(schedule, i) {
   const gap = prev ? parseTime(schedule[i].s) - parseTime(prev.e) : Infinity;
   return gap > 0 && gap <= LONG_BREAK ? gap : 5;
 }
-// How many of the day's classes are not over yet (the one on now counts).
-export function classesLeft(schedule, now) {
-  const mins = now.getHours() * 60 + now.getMinutes();
-  return (schedule || []).filter(c => parseTime(c.e) > mins).length;
-}
 export function classStartingSoon({ now, week, todaySchedule }) {
   const list = todaySchedule || [];
   const mins = now.getHours() * 60 + now.getMinutes();
@@ -294,55 +289,27 @@ export function classStartingSoon({ now, week, todaySchedule }) {
   };
 }
 
-// The summary card on 今天, as one thing to read (src/dashboard.js draws it).
-// In class: the class, the time left, the next class along the foot. Waiting
-// for a class (a break, lunch, the morning): the class coming is the card,
-// its time to start the sentence, the break named on the top line, the class
-// after it along the foot. A break that stands on its own (bedtime, one that
-// ends long before the next class) is the card itself, with the time until
-// it ends. Otherwise the day's state, and the next school day's first class
-// along the foot (`nextDay`: { label, first, week }).
-// Returns { mode, kicker, span, title, teacher, place, label, timer, progress, foot, footAt, through, strip },
-// foot either { label, name, time, sub } or { note }, footAt the class the
-// foot names (an index into today's, 'next' for the next school day's first,
-// null: none), timer { value, label },
-// through the last of today's classes the card names (-1: none), strip the
-// day's classes as chips while it has any to go ({ left, end, chips }).
+// The card on 今天, as one thing to read (src/view-today.js draws it): only what's on
+// now, the classes are the list's (Jay 12-29: the next class was stuck on the card and
+// missing from the list). In class: the class and the time left. Waiting for one (a break,
+// lunch, the morning): the class coming and the time to its start, the break named over
+// it. A break that stands on its own (bedtime, one that ends long before the next class):
+// itself, with the time until it ends. Otherwise the day's state and when the next school
+// day starts (`nextDay`: { label, first, week }).
+// Returns { mode, kicker, title, subject, teacher, place, label, timer, progress, next },
+// timer { value, label }, progress 0–100 (null: nothing to count), next { label, time, name }.
 export function heroView(vm, { now, week, todaySchedule, nextDay = null, holiday = null }) {
   const today = todaySchedule || [];
   const secs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-  const about = (c, w) => {
-    const info = processSplitName(c, w);
+  const about = c => {
+    const info = processSplitName(c, week);
     return { title: info.n, subject: info.n, teacher: info.t || '', place: c.loc || '', label: info.label || '' };
   };
-  const footFor = (c, w, label) => {
-    const info = processSplitName(c, w);
-    return { label, name: info.n, subject: info.n, time: c.s, teacher: info.t || '', place: c.loc || '', sub: [info.t, c.loc].filter(Boolean).join(' · ') };
-  };
-  const last = today[today.length - 1];
-  const lastNote = () => ({ note: t('dashboard.lastPeriodNote', { time: last.e }) });
-  const dayFoot = () => (nextDay?.first ? footFor(nextDay.first, nextDay.week, nextDay.label) : null);
-  const dayAt = () => (nextDay?.first ? 'next' : null);
-  const none = { teacher: '', place: '', label: '' };
-  // The day as a strip, one chip per class (done, now, to come), and how many are left.
-  const strip = vm.isSchoolDay && !vm.isDayFinished && !holiday
-    ? { left: classesLeft(today, now), end: last.e, chips: today.map((c, i) => ({ name: processSplitName(c, week).n, start: c.s, state: parseTime(c.e) * 60 <= secs ? 'done' : i === vm.curIdx ? 'now' : 'ahead' })) }
-    : null;
+  const none = { subject: '', teacher: '', place: '', label: '' };
 
   if (vm.curIdx >= 0) {
     const c = today[vm.curIdx];
-    return {
-      mode: 'class',
-      kicker: t('dashboard.periodNow', { n: (c.p ?? vm.curIdx) + 1 }),
-      span: `${c.s}–${c.e}`,
-      ...about(c, week),
-      timer: { value: vm.timerValue, label: t('dashboard.untilEnd') },
-      progress: vm.progressPercent,
-      foot: vm.nxtIdx >= 0 ? footFor(today[vm.nxtIdx], week, t('dashboard.nextPeriod')) : lastNote(),
-      footAt: vm.nxtIdx >= 0 ? vm.nxtIdx : null,
-      through: vm.nxtIdx >= 0 ? vm.nxtIdx : vm.curIdx,
-      strip
-    };
+    return { mode: 'class', kicker: t('dashboard.periodNow', { n: (c.p ?? vm.curIdx) + 1 }), ...about(c), timer: { value: vm.timerValue, label: t('dashboard.untilEnd') }, progress: vm.progressPercent, next: null };
   }
   const next = vm.isSchoolDay && vm.nxtIdx >= 0 ? today[vm.nxtIdx] : null;
   const startSec = next ? parseTime(next.s) * 60 : 0;
@@ -353,37 +320,27 @@ export function heroView(vm, { now, week, todaySchedule, nextDay = null, holiday
   if (next && !breakLeads) {
     const n = (next.p ?? vm.nxtIdx) + 1;
     const prev = today[vm.nxtIdx - 1];
-    const from = prev ? parseTime(prev.e) * 60 : brk ? parseTime(brk.start) * 60 : null;
+    // (Before the day's first class: its last hour.)
+    const from = prev ? parseTime(prev.e) * 60 : brk ? parseTime(brk.start) * 60 : startSec - 3600;
     const waiting = brk || prev;
     return {
       mode: waiting ? 'break' : 'before',
-      kicker: waiting ? t('dashboard.breakThen', { name: brk?.name || t('dashboard.betweenClasses'), n }) : t('dashboard.firstThen', { n }),
-      span: `${next.s}–${next.e}`,
-      ...about(next, week),
+      kicker: waiting ? t('dashboard.breakThen', { name: brk?.name ? breakLabel(brk.name) : t('dashboard.betweenClasses'), n }) : t('dashboard.firstThen', { n }),
+      ...about(next),
       timer: { value: formatCountdown(Math.max(0, startSec - secs)), label: t('dashboard.untilStart') },
-      progress: from != null && startSec > from ? Math.min(100, Math.max(0, ((secs - from) / (startSec - from)) * 100)) : null,
-      foot: today[vm.nxtIdx + 1] ? footFor(today[vm.nxtIdx + 1], week, t('dashboard.thenLabel')) : lastNote(),
-      footAt: today[vm.nxtIdx + 1] ? vm.nxtIdx + 1 : null,
-      through: today[vm.nxtIdx + 1] ? vm.nxtIdx + 1 : vm.nxtIdx,
-      strip
+      progress: startSec > from ? Math.min(100, Math.max(0, ((secs - from) / (startSec - from)) * 100)) : 0,
+      next: null
     };
   }
-  if (brk) {
-    return {
-      mode: 'break',
-      kicker: '',
-      span: `${brk.start}–${brk.end}`,
-      title: breakLabel(brk.name),
-      ...none,
-      timer: { value: vm.timerValue, label: t('dashboard.untilBreakEnd') },
-      progress: vm.progressPercent,
-      foot: next ? footFor(next, week, t('dashboard.nextPeriod')) : dayFoot(),
-      footAt: next ? vm.nxtIdx : dayAt(),
-      through: next ? vm.nxtIdx : -1,
-      strip
-    };
-  }
-  // A national holiday: its name, and the next school day's first class.
-  if (holiday) return { mode: 'off', kicker: t('dashboard.holidayKicker'), span: '', title: t('dashboard.holidayTitle', { zh: holiday.zh, en: holiday.en || holiday.zh }), ...none, timer: null, progress: null, foot: dayFoot(), footAt: dayAt(), through: -1, strip: null };
-  return { mode: 'off', kicker: '', span: '', title: vm.statusText, ...none, timer: null, progress: null, foot: dayFoot(), footAt: dayAt(), through: -1, strip };
+  if (brk) return { mode: 'break', kicker: `${brk.start}–${brk.end}`, title: breakLabel(brk.name), ...none, timer: { value: vm.timerValue, label: t('dashboard.untilBreakEnd') }, progress: vm.progressPercent, next: null };
+  const first = nextDay?.first;
+  return {
+    mode: 'off',
+    kicker: holiday ? t('dashboard.holidayKicker') : '',
+    title: holiday ? t('dashboard.holidayTitle', { zh: holiday.zh, en: holiday.en || holiday.zh }) : vm.statusText,
+    ...none,
+    timer: null,
+    progress: null,
+    next: first ? { label: nextDay.label, time: first.s, name: processSplitName(first, nextDay.week).n } : null
+  };
 }

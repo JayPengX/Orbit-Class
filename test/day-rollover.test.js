@@ -21,6 +21,6 @@ describe('a day later, the app kept open', () => {
     vi.setSystemTime(new Date('2024-01-10T07:30:00'));
     window.update();
     expect(state.viewDay).toBe(3);
-    expect(document.getElementById('cx-list-title').textContent).toBe('之後的課');
+    expect(document.getElementById('cx-list-title').textContent).toBe('今天的課');
   });
 });

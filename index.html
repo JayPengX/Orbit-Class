@@ -73,9 +73,9 @@
   </div>
 </header>
 <main class="cx-page">
-  <!-- 今天: the class now and next with the day as a strip, then the classes after, 待辦, 學校公告, the countdowns (src/view-today.js, todos.js, school-news.js). -->
+  <!-- 今天: what's on now and the time left, then the day's classes, 待辦, 學校公告, the countdowns (src/view-today.js, todos.js, school-news.js). -->
   <section id="panel-today" class="cx-panel" role="tabpanel">
-    <section class="q-hero-card cx-hero dashboard q-day-still" id="cx-hero" data-mode="off" role="button" tabindex="0">
+    <section class="cx-hero dashboard q-day-still" id="cx-hero" data-mode="off" role="button" tabindex="0">
       <div class="nv-now" id="nv-now"><strong class="nv-title" id="now-name" data-i18n="dashboard.loading">載入中…</strong></div>
     </section>
     <div class="q-day-bar" id="cx-days" hidden></div>
@@ -84,7 +84,7 @@
          (the kit's flowColumns; dealt again as each fills in: Jay's iPad 2026-11-11). -->
     <div class="q-flow q-flow-2 q-flow-refit cx-today-cols">
       <section class="q-section cx-sec" id="cx-list-sec">
-        <div class="q-section-head"><h2 id="cx-list-title" data-i18n="dashboard.laterToday">之後的課</h2><button type="button" class="cx-more" data-go="week" data-i18n="common.all">全部</button></div>
+        <div class="q-section-head"><h2 id="cx-list-title" data-i18n="dashboard.todayClasses">今天的課</h2><button type="button" class="cx-more" data-go="week" data-i18n="common.all">全部</button></div>
         <div id="schedule-list"></div>
       </section>
       <section class="q-section cx-sec" id="cx-todos"></section>
@@ -131,7 +131,7 @@
       <summary class="editor-fold-summary" data-i18n="editorCore.scheduleFoldLabel">課表</summary>
       <div class="editor-fold-body">
         <div class="q-hero-card ed-ask" id="nl-edit-box" data-ai-only>
-          <span class="q-hc-eyebrow"><span class="q-ai-mark" data-glyph="ai" aria-hidden="true"></span><span data-i18n="tools.aiEditSub">一句話改課表、問課表</span></span>
+          <span class="q-hc-eyebrow"><span class="q-ai-mark" data-glyph="ai" aria-hidden="true"></span><span data-i18n="tools.aiEditSub">一句話改課表</span></span>
           <div class="q-hc-pill ed-ask-pill">
             <input id="nl-edit-input" type="text" maxlength="200" placeholder="例如：把週二第三節改成物理、下週三幾點放學？" data-i18n-placeholder="nlEdit.inputPlaceholder" autocomplete="off" enterkeyhint="send">
             <button type="button" id="nl-edit-submit" class="ed-ask-send" aria-label="送出" data-i18n-aria-label="common.submit"><span class="cx-glyph" data-glyph="send"></span></button>

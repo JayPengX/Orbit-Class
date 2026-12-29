@@ -45,8 +45,7 @@ describe('dashboard update() against the real app', () => {
     setSimTime(9, 30); // inside period 1 (09:10-10:00), the split B class
     window.update();
     expect(text('now-name')).toBe('公民'); // '雙' week -> second half of "國文/公民"
-    expect(text('now-teacher')).toContain('陳老師');
-    expect(text('now-place')).toBe('102');
+    expect(text('now-sub')).toContain('陳老師 · 102');
   });
 
   it('books the week (and a focus flight landing) by the real clock in the time simulation', () => {
@@ -60,73 +59,53 @@ describe('dashboard update() against the real app', () => {
     setSimTime(8, 20); // inside period 0 (08:00-08:50)
     window.update();
     expect(text('now-name')).toBe('數學');
-    expect(text('now-teacher')).toBe('王老師');
-    expect(text('now-place')).toBe('101');
+    expect(text('now-sub')).toBe('王老師 · 101');
   });
 
-  // The card's rule (Jay 12-22 "rich hero"): it leads with the class, the minutes and
-  // the room, the whole card in its subject's colour.
-  it('in class: the card in the subject\'s colour, the room, the minutes left, live', () => {
-    setSimTime(8, 20); // 30 minutes before 08:50
-    window.update();
-    const card = document.getElementById('cx-hero');
-    const color = card.style.getPropertyValue('--q-hc-b');
-    expect(color).toMatch(/^#[0-9a-f]{6}$/);
-    expect(text('now-place')).toBe('101');
-    expect(text('timer-val')).toBe('30分00秒後下課');
-    expect(card.querySelector('.nv-live')).not.toBeNull();
-  });
-
-  // (Jay 12-28: the card said its end twice, 下課 10:00 beside the hours on its top line; now
-  // a bar of how far through the class it is, and no second clock.)
-  it('in class: how far through it is as a bar, the end said once', () => {
+  it('in class: live, the minutes left and how far through it is', () => {
     setSimTime(8, 20); // 20 of 08:00-08:50's 50 minutes
     window.update();
     const card = document.getElementById('cx-hero');
-    expect(card.querySelector('.nv-until')).toBeNull();
-    expect(parseFloat(document.getElementById('cx-bar').style.getPropertyValue('--p'))).toBeCloseTo(40, 0);
+    expect(text('timer-val')).toBe('30:00後下課');
+    expect(card.querySelector('.nv-live')).not.toBeNull();
+    expect(parseFloat(card.querySelector('.q-ring-arc').getAttribute('stroke-dasharray'))).toBeCloseTo(40, 0);
   });
 
-  it('the day as one line: a dot per class, the one now ringed, the ones done faded', () => {
+  // Jay 2026-12-29: "next class is stuck on dashboard and not on the list below".
+  it('every class of today is in the list, the one on now and the next one too', () => {
     setSimTime(9, 30);
     window.update();
-    const stops = [...document.querySelectorAll('#cx-hero .nv-line .nv-stop')];
-    expect(stops).toHaveLength(3);
-    expect(stops.map(s => s.className.match(/is-(\w+)/)[1])).toEqual(['done', 'now', 'ahead']);
-    const facts = [...document.querySelectorAll('#cx-hero .nv-fact')].map(f => f.textContent);
-    expect(facts.slice(0, 2)).toEqual(['還有2 節', '放學11:00']);
+    const rows = [...document.querySelectorAll('#schedule-list .cx-cl:not(.is-break)')];
+    expect(rows.map(r => r.querySelector('.cx-cl-name').textContent)).toEqual(['數學', '公民', '英文']);
+    expect(rows.map(r => r.querySelector('.cx-cl-tag')?.textContent || '')).toEqual(['', '上課中', '40 分後']);
+    expect(document.querySelector('#schedule-list .cx-cl:last-child').textContent).toBe('11:00放學');
   });
 
-  it('a dot opens its own class, not the card\'s', () => {
-    setSimTime(9, 30); // card: 公民
+  it('the finished classes fold into one row once there are two, and open on a tap', () => {
+    setSimTime(10, 5);
     window.update();
-    document.querySelectorAll('#cx-hero .nv-stop')[2].click(); // 英文
-    const sheets = document.querySelectorAll('.cx-kit-sheet');
-    const sheet = sheets[sheets.length - 1];
-    expect(sheet?.textContent || '').toContain('林老師');
-    sheet.remove();
+    const names = () => [...document.querySelectorAll('#schedule-list .cx-cl:not(.is-break) .cx-cl-name')].map(n => n.textContent);
+    expect(names()).toEqual(['上完 2 節', '英文']);
+    document.querySelector('#schedule-list .is-fold').click();
+    expect(names()).toEqual(['上完 2 節', '數學', '公民', '英文']);
+    document.querySelector('#schedule-list .is-fold').click();
+    expect(names()).toEqual(['上完 2 節', '英文']);
   });
 
-  it('on a break, the class coming is the card, the break named on its top line', () => {
+  it('on a break, the class coming is the card, the break named over it', () => {
     setSimTime(9, 0); // inside 打掃時間 (08:50-09:10), period 2 (09:10) next
     window.update();
     expect(text('now-name')).toBe('公民');
     expect(text('cx-kicker')).toBe('打掃時間 · 接著第 2 節');
-    expect(text('timer-val')).toBe('10分00秒後上課');
-    // The foot: the class after it, one row.
-    expect(text('next-label')).toBe('接著');
-    expect(text('next-name')).toBe('英文');
-    expect(text('next-time')).toContain('10:10');
+    expect(text('timer-val')).toBe('10:00後上課');
   });
 
-  it('a tap on the foot opens the class it names (接著), not the card\'s', () => {
-    setSimTime(9, 0); // card: 公民 (period 2); foot: 接著 英文
+  it('a tap on the card opens the class it names', () => {
+    setSimTime(9, 0);
     window.update();
-    document.getElementById('next-name').click();
-    const sheets = document.querySelectorAll('.cx-kit-sheet');
-    const sheet = sheets[sheets.length - 1];
-    expect(sheet?.textContent || '').toContain('林老師'); // 英文's teacher
-    expect(sheet?.textContent || '').not.toContain('陳老師'); // not the card's 公民
+    document.getElementById('cx-hero').click();
+    const sheet = [...document.querySelectorAll('.cx-kit-sheet')].at(-1);
+    expect(sheet?.textContent || '').toContain('陳老師');
     sheet.remove();
   });
 
@@ -134,7 +113,7 @@ describe('dashboard update() against the real app', () => {
   it('the icon picker opens over the class sheet; closing it leaves the class open', () => {
     setSimTime(9, 0);
     window.update();
-    document.getElementById('next-name').click();
+    document.getElementById('cx-hero').click();
     const sheet = [...document.querySelectorAll('.cx-kit-sheet')].at(-1);
     sheet.querySelector('.cx-pick-lead').click();
     const sheets = [...document.querySelectorAll('.cx-kit-sheet')];
@@ -147,27 +126,26 @@ describe('dashboard update() against the real app', () => {
     document.querySelectorAll('.cx-kit-sheet').forEach(d => d.remove());
   });
 
-  it('once the day is over: 放學時間 on the top line, the next school day\'s first class as the band, the viewed day moved on', () => {
+  it('once the day is over: 放學時間, when the next school day starts, the viewed day moved on', () => {
     setSimTime(11, 1); // just after period 2 (10:10-11:00) ends
     window.update();
-    expect(text('cx-kicker')).toBe('放學時間');
+    expect(text('now-name')).toBe('放學時間');
     // Wednesday (day 3) is the next day with any classes in the fixture;
     // Tuesday (day 2) has none.
-    expect(text('cx-span')).toBe('週三 08:00');
-    expect(text('now-name')).toBe('數學');
+    expect(text('now-sub')).toBe('週三 08:00 數學');
     expect(document.getElementById('timer-val')).toBeNull();
     expect(state.viewDay).toBe(3);
   });
 
   // Jay 2026-11-03: today picked again once it's over listed its classes as
   // 之後的課, as if still to come.
-  it('today picked once it is over: 今天的課, every class done, never 之後的課', () => {
+  it('today picked once it is over: 今天的課, every class done, none folded', () => {
     setSimTime(11, 1);
     window.update();
     state.viewDay = 1; // 今天 tapped again (Test Mode walks weekdays)
     state.lastListKey = '';
     window.update();
-    expect(text('cx-list-title')).not.toBe('之後的課');
+    expect(text('cx-list-title')).toBe('今天的課');
     const cards = [...document.querySelectorAll('#schedule-list .cx-cl:not(.is-break)')];
     expect(cards.length).toBeGreaterThan(0);
     expect(cards.every(c => c.classList.contains('is-over'))).toBe(true);
@@ -176,7 +154,7 @@ describe('dashboard update() against the real app', () => {
   it('within the hour of a class, the time to the second', () => {
     window.TEST_TIME_SEC = 9 * 3600 + 30 * 60 + 15; // period 1 ends 10:00
     window.update();
-    expect(text('timer-val')).toBe('29分45秒後下課');
+    expect(text('timer-val')).toBe('29:45後下課');
   });
 
   it('before the first period, the first class and the time until it', () => {
@@ -184,7 +162,7 @@ describe('dashboard update() against the real app', () => {
     window.update();
     expect(text('now-name')).toBe('數學');
     expect(text('cx-kicker')).toBe('今天 · 第 1 節');
-    expect(text('timer-val')).toBe('30分00秒後上課');
+    expect(text('timer-val')).toBe('30:00後上課');
   });
 
   it('redirects an empty Saturday/Sunday viewDay to Monday instead of showing "這天沒有課"', () => {

@@ -66,7 +66,7 @@ describe('on a break, Class is quiet', () => {
     state.lastListKey = '';
     window.update();
     expect(classDays()).toEqual([]);
-    expect(document.getElementById('cx-kicker').textContent).toBe('寒假');
+    expect(document.getElementById('now-name').textContent).toBe('寒假');
     expect(document.getElementById('cx-list-title').textContent).toContain('2/11');
   });
 

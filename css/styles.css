@@ -1567,67 +1567,6 @@ img.q-tile.tr-app {
   color: var(--q-label-2);
   font: var(--q-t-footnote);
 }
-/* 問我的課表's answer, drawn (Jay 11-10: never a paragraph): the line, then
-   each day's periods as rows, those that answer it lit (class-ask.js answerNode). */
-.ca-answer {
-  display: grid;
-  gap: 10px;
-  text-align: left;
-}
-.cx-alert p.ca-line {
-  color: var(--q-label);
-  font: var(--q-t-body);
-  font-weight: 600;
-  text-align: center;
-}
-.ca-day {
-  display: grid;
-  padding: 8px 10px;
-  border-radius: 14px;
-  background: var(--q-fill-4);
-}
-.ca-day-head {
-  margin: 0 0 4px;
-  color: var(--q-label-2);
-  font: var(--q-t-caption);
-  font-weight: 600;
-}
-.ca-row {
-  display: grid;
-  grid-template-columns: 1.4em auto 1fr;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 6px;
-  margin: 0 -6px;
-  border-radius: 8px;
-  color: var(--q-label-2);
-  font: var(--q-t-footnote);
-  font-variant-numeric: tabular-nums;
-}
-.ca-n {
-  color: var(--q-label-3);
-  text-align: right;
-}
-.ca-name {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--q-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ca-row.on {
-  background: var(--q-accent-wash);
-  color: var(--q-accent);
-  font-weight: 600;
-}
-.ca-row.on :is(.ca-n, .ca-name) {
-  color: inherit;
-}
-.cx-alert p.ca-note {
-  color: var(--q-label-3);
-  font: var(--q-t-caption);
-  text-align: center;
-}
 .editor-import-diff {
   max-height: 40dvh;
   padding: 10px 12px;
@@ -2841,21 +2780,22 @@ select.cx-input {
    The rules say html[data-app] (twice, or the card's id) where the kit's own,
    loaded after, would win. */
 
-/* ---- 今天's card (Jay 12-22 "rich hero + glow"): the kit's hero card in the
-   colour of the class it names (view-today.js paint: kit heroStyle), the glow
-   above the page the same. On it everything is the card's own: its words
-   (--q-hc-on) and quiet words; the class's glyph and its time's bar on wells
-   (--q-hc-well); the day's names, the facts and the class after straight on
-   the card, parted by hairlines, never a box each (Jay 12-28). One look in
-   light and dark. ---- */
+/* ---- 今天's card (Jay 12-29: "scrap it and remake it"): the page's own card, what's on now
+   on the left (its name wraps, never cut) and the ring with the time left on the right. The
+   subject's colour is the ring's and the lit dot's, nowhere else. ---- */
 html[data-app] #cx-hero {
+  padding: 16px;
+  border-radius: var(--q-r-card);
+  background: var(--nv-card, var(--q-surface));
+  box-shadow: inset 0 0 0 0.5px var(--nv-edge, var(--q-sep)), var(--nv-lift, none);
+  color: var(--q-label);
   cursor: pointer;
 }
 html[data-app] #cx-hero.is-still {
   cursor: default;
 }
 html[data-app] #cx-hero:focus-visible {
-  outline: 2px solid var(--q-hc-b);
+  outline: 2px solid var(--q-accent);
   outline-offset: 3px;
 }
 /* (No timetable yet: no card, the list's one card says so.) */
@@ -2863,30 +2803,24 @@ html[data-app][data-app] #cx-hero[hidden] {
   display: none;
 }
 html[data-app] #cx-hero .nv-now {
-  display: grid;
-  gap: 12px;
-}
-/* The top line: what's on (a lit dot while a class is), its hours on the right; on a narrow
-   phone it wraps by whole pieces (中午時間 · 接著第 5 節, then the hours), never mid-phrase. */
-html[data-app] #cx-hero .nv-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2px 8px;
-  color: var(--q-hc-quiet);
-  font: 600 15px/20px var(--q-font);
+  gap: 16px;
+  min-height: 88px;
+}
+html[data-app] #cx-hero .nv-say {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 html[data-app] #cx-hero .nv-kicker {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  white-space: nowrap;
-}
-html[data-app] #cx-hero .nv-span {
-  flex: none;
-  white-space: nowrap;
+  color: var(--q-label-2);
+  font: 600 13px/18px var(--q-font);
   font-variant-numeric: tabular-nums;
 }
 html[data-app] #cx-hero .nv-live {
@@ -2894,281 +2828,54 @@ html[data-app] #cx-hero .nv-live {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--q-hc-on);
-  box-shadow: 0 0 0 3px var(--q-hc-well);
-}
-/* The class: its glyph on a well, its name large (a long one, 族群、性別與國家的探究, wraps
-   onto as many lines as it needs, never cut off), the teacher under it, the room on the right. */
-html[data-app] #cx-hero .nv-lead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-html[data-app] #cx-hero .nv-mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--q-hc-well);
-  color: var(--q-hc-on);
-}
-html[data-app] #cx-hero .nv-mark svg {
-  width: 26px;
-  height: 26px;
+  background: var(--subject);
 }
 html[data-app] #cx-hero .nv-name {
-  display: grid;
-  flex: 1;
-  gap: 1px;
-  min-width: 0;
-}
-html[data-app] #cx-hero .nv-name b {
-  font: 700 26px/31px var(--q-font);
+  font: 700 28px/34px var(--q-font);
   letter-spacing: -0.015em;
   white-space: normal;
   text-overflow: clip;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-html[data-app] #cx-hero .nv-name small {
-  color: var(--q-hc-quiet);
-  font: 600 15px/20px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-html[data-app] #cx-hero .nv-room {
-  flex: none;
-  max-width: 9em;
-  font: 700 20px/24px var(--q-font);
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-html[data-app] #cx-hero .nv-title {
-  font: 700 26px/32px var(--q-font);
-  letter-spacing: -0.015em;
-}
-/* The time left, large and heavy as Weather's temperature, the words after it small. */
-html[data-app] #cx-hero .nv-time {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-html[data-app] #cx-hero .nv-big {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-html[data-app] #cx-hero .nv-big b {
-  font: 700 56px/56px var(--q-font);
-  letter-spacing: -0.04em;
-}
-html[data-app] #cx-hero .nv-big .nv-unit {
-  margin-right: 4px;
-  white-space: nowrap;
-  color: var(--q-hc-quiet);
-  font: 600 17px/1 var(--q-font);
-}
-/* The class's own time as a slim bar under the countdown: how far through it is (the hours are
-   on the top line, so the clock it ends at isn't said twice). */
-html[data-app] #cx-hero .nv-bar {
-  position: relative;
-  height: 4px;
-  margin-top: -2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--q-hc-well);
-}
-html[data-app] #cx-hero .nv-bar > i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--p, 0%);
-  border-radius: inherit;
-  background: var(--q-hc-on);
-}
-/* The day as one even row of the short names (Jay 12-17: no line or dots; 12-18: no wider gap
-   for lunch) on one quiet track, never a box each (Jay 12-28: a card of boxes looked cheap) nor
-   loose on the card (12-28: "I don't like text floating"): done faded, to come in the quiet
-   words, now a solid capsule in the class's colour. */
-html[data-app] #cx-hero .nv-line {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 18px;
-  background: var(--q-hc-well);
-}
-html[data-app] #cx-hero .nv-stop {
-  display: grid;
-  flex: 1 1 0;
-  place-items: center;
-  min-width: 0;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 2px;
-  border: 0;
-  border-radius: 15px;
-  background: none;
-  color: var(--q-hc-quiet);
-  font: inherit;
-  cursor: pointer;
-}
-html[data-app] #cx-hero .nv-stop small {
-  overflow: hidden;
-  max-width: 100%;
-  font: 600 14px/18px var(--q-font);
-  white-space: nowrap;
-  text-overflow: clip;
-}
-html[data-app] #cx-hero .nv-stop.is-done {
-  color: var(--q-hc-on);
-  opacity: 0.5;
-}
-html[data-app] #cx-hero .nv-stop.is-now {
-  background: var(--q-hc-on);
-  color: var(--q-hc-a);
-}
-html[data-app] #cx-hero .nv-stop.is-now small {
-  font-weight: 700;
-}
-/* Under a hairline the day's three facts side by side, a small label over each value (Jay
-   12-18: one grey sentence was hard to read): how many are left, when school's out, the next
-   day's first. Divided by space and hairlines, not boxes. */
-html[data-app] #cx-hero .nv-facts {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  padding-top: 12px;
-  border-top: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
-}
-html[data-app] #cx-hero .nv-fact {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  min-width: 0;
-  padding: 0 10px;
-  border-left: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
-}
-html[data-app] #cx-hero .nv-fact:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-html[data-app] #cx-hero .nv-fact small {
-  color: var(--q-hc-quiet);
-  font: 600 13px/16px var(--q-font);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-html[data-app] #cx-hero .nv-fact b {
-  max-width: 100%;
-  font: 700 18px/23px var(--q-font);
-  overflow-wrap: anywhere;
-}
-html[data-app] #cx-hero .nv-fact.num b {
-  font-variant-numeric: tabular-nums;
-}
-/* The class after (or the next day's first) as the card's last line, a hairline over it: its
-   subject's tile, when over its name, the room on the right (wrapping, never cut). A tap opens it. */
-html[data-app] #cx-hero .nv-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-  padding: 12px 0 0;
-  border: 0;
-  border-top: 0.5px solid color-mix(in srgb, var(--q-hc-on) 24%, transparent);
-  border-radius: 0;
-  background: none;
-  color: var(--q-hc-on);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-html[data-app] #cx-hero .nv-facts + .nv-foot {
-  margin-top: 2px;
-}
-html[data-app] #cx-hero .nv-foot-text {
-  display: grid;
-  flex: 1;
-  gap: 1px;
-  min-width: 0;
-}
-html[data-app] #cx-hero .nv-foot-text small {
-  color: var(--q-hc-quiet);
-  font: 600 13px/17px var(--q-font);
-  font-variant-numeric: tabular-nums;
-}
-html[data-app] #cx-hero .nv-foot-label {
-  color: var(--q-hc-on);
-  font-weight: 700;
-}
-html[data-app] #cx-hero .nv-foot-name {
-  font: 700 17px/22px var(--q-font);
-  overflow-wrap: anywhere;
-}
-html[data-app] #cx-hero .nv-foot-end {
-  flex: none;
-  max-width: 40%;
-  color: var(--q-hc-quiet);
-  font: 600 15px/20px var(--q-font);
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-html[data-app] #cx-hero .nv-foot-note {
-  margin: 0;
-  color: var(--q-hc-quiet);
+html[data-app] #cx-hero .nv-sub {
+  color: var(--q-label-2);
   font: 500 15px/20px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-/* (A narrow phone: the figures a size down, so 10 小時 34 分後結束 stays one line.) */
-@media (max-width: 359px) {
-  html[data-app] #cx-hero .nv-top {
-    gap: 2px 6px;
-    font-size: 14px;
-    letter-spacing: -0.01em;
-  }
-  html[data-app] #cx-hero .nv-big b {
-    font-size: 42px;
-    line-height: 44px;
-  }
-  html[data-app] #cx-hero .nv-big .nv-unit {
-    font-size: 15px;
-  }
-    html[data-app] #cx-hero .nv-stop small {
-    font-size: 11px;
-  }
-  html[data-app] #cx-hero .nv-fact b {
-    font-size: 15px;
-  }
+html[data-app] #cx-hero .nv-ring {
+  flex: none;
+  color: var(--q-label);
 }
-/* Wide: the class and its time on the left, the day's row and facts on the right, the class
-   after across; nothing to show on the right (a day off), all of it across (Jay 11-15). */
-html[data-app].q-wide #cx-hero .nv-now {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-auto-flow: dense;
-  gap: 12px 32px;
+html[data-app] #cx-hero .nv-ring .q-ring-txt {
+  max-width: none;
 }
-html[data-app].q-wide #cx-hero .nv-now > :is(.nv-top, .nv-lead, .nv-title, .nv-time) {
-  grid-column: 1;
+html[data-app] #cx-hero .nv-ring .q-ring-l {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-html[data-app].q-wide #cx-hero .nv-now > :is(.nv-line, .nv-facts) {
-  grid-column: 2;
+html[data-app] #cx-hero .nv-ring .q-ring-s {
+  color: var(--q-label-2);
+  white-space: nowrap;
 }
-html[data-app].q-wide #cx-hero .nv-now > .nv-line {
-  grid-row: 1 / span 2;
-  align-self: end;
+html[data-app] #cx-hero .nv-ring.is-words .q-ring-l {
+  font-size: 17px;
 }
-html[data-app].q-wide #cx-hero .nv-now > .nv-facts {
-  align-self: start;
-  padding-top: 8px;
+html[data-app] #cx-hero .nv-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--q-fill-3);
+  color: var(--q-label-2);
 }
-html[data-app].q-wide #cx-hero .nv-now > :is(.nv-foot, .nv-foot-note),
-html[data-app].q-wide #cx-hero .nv-now:not(:has(> .nv-line, > .nv-facts)) > * {
-  grid-column: 1 / -1;
+html[data-app] #cx-hero .nv-mark svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* ---- Shared: a glyph tinted in its colour (the kit's .q-tile wash) ---- */
@@ -3187,31 +2894,24 @@ html[data-app] .cx-cl-icon svg {
   height: 18px;
 }
 
-/* ---- The day's classes: a timeline. The start over the end on the left,
-   each class a block washed in its subject's colour with a bar of it at its
-   edge, a long break a quiet line between them. ---- */
-html[data-app][data-app] .cx-cls.q-rail.q-rail {
-  display: grid;
-  grid-auto-flow: row;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  margin: 0;
-  padding: 8px 8px 8px 4px;
-  overflow: visible;
-  border-radius: var(--q-r-card);
-  background: var(--nv-card);
-  box-shadow: inset 0 0 0 0.5px var(--nv-edge), inset 0 1px 0 rgba(255, 255, 255, 0.035), var(--nv-lift);
+/* ---- The day's classes, whole, as one list (Jay 12-29): the time, the subject's tile, the
+   name over teacher · room, what it is now on the right; the class now on a wash of its
+   colour, the finished ones folded into one row, breaks and 放學 slim lines. ---- */
+html[data-app] .cx-cls {
+  padding: 4px 0;
+  overflow: hidden;
 }
 html[data-app] .cx-cl {
   --subject: var(--q-accent);
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  align-items: stretch;
-  gap: 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-width: 0;
+  min-height: 60px;
   margin: 0;
-  padding: 0;
+  padding: 8px 16px;
   border: 0;
   background: none;
   color: var(--q-label);
@@ -3219,67 +2919,44 @@ html[data-app] .cx-cl {
   text-align: left;
   cursor: pointer;
 }
+html[data-app] .cx-cl + .cx-cl::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 72px;
+  height: 0.5px;
+  background: var(--q-sep);
+}
 html[data-app] .cx-cl-when {
   display: grid;
-  align-content: center;
-  justify-items: end;
+  flex: none;
   gap: 1px;
-  padding-right: 4px;
+  width: 44px;
+  font-variant-numeric: tabular-nums;
 }
-html[data-app] .cx-cl-when .cx-cl-time {
-  font: 400 17px/21px var(--nv-display);
-  letter-spacing: -0.01em;
+html[data-app] .cx-cl-time {
+  font: 600 15px/20px var(--q-font);
 }
 html[data-app] .cx-cl-till {
-  color: var(--q-label-3);
-  font: 400 12px/15px var(--nv-display);
+  color: var(--q-label-2);
+  font: 400 13px/17px var(--q-font);
 }
-/* A class: a soft solid block in its subject's colour, as 課表's cells (no bar at its edge). */
-html[data-app] .cx-cl-block {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 56px;
-  padding: 8px 10px 8px 14px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--subject) 34%, var(--nv-deep));
-  color: #ffffff;
-}
-html[data-app] .cx-cl-block .cx-cl-icon {
-  order: 2;
-  margin-left: auto;
-  color: #ffffff;
-}
-html[data-app] .cx-cl-block .cx-cl-icon svg {
-  color: #ffffff;
-}
-html[data-app][data-app] .cx-cl-block .cx-cl-sub {
-  color: rgba(255, 255, 255, 0.72);
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark'])[data-app] .cx-cl-block {
-    background: color-mix(in srgb, var(--subject) 15%, #ffffff);
-    color: color-mix(in srgb, var(--subject) 62%, #000000);
-  }
-  :root:not([data-theme='dark'])[data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-icon, .cx-cl-icon svg) {
-    color: color-mix(in srgb, var(--subject) 50%, #3c3c43);
-  }
-  :root:not([data-theme='dark'])[data-app] .cx-cl-block .cx-cl-icon {
-    background: color-mix(in srgb, var(--subject) 14%, transparent);
-  }
-}
-:root[data-theme='light'][data-app] .cx-cl-block {
-  background: color-mix(in srgb, var(--subject) 15%, #ffffff);
-  color: color-mix(in srgb, var(--subject) 62%, #000000);
-}
-:root[data-theme='light'][data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-icon, .cx-cl-icon svg) {
-  color: color-mix(in srgb, var(--subject) 50%, #3c3c43);
-}
-:root[data-theme='light'][data-app] .cx-cl-block .cx-cl-icon {
+html[data-app] .cx-cl.is-now {
   background: color-mix(in srgb, var(--subject) 14%, transparent);
+}
+html[data-app] .cx-cl.is-now::before,
+html[data-app] .cx-cl.is-now + .cx-cl::before {
+  display: none;
+}
+html[data-app] .cx-cl-tag {
+  flex: none;
+  margin-left: auto;
+  color: var(--q-label-2);
+  font: 600 13px/18px var(--q-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html[data-app] .cx-cl.is-now .cx-cl-tag {
+  color: var(--q-label);
 }
 /* (The day row sits close to the card above and the list below it.) */
 html[data-app] #cx-days {
@@ -3298,63 +2975,55 @@ html[data-app] .cx-cl-name {
   font: 600 17px/22px var(--q-font);
   overflow-wrap: anywhere;
 }
-html[data-app] .cx-cl-name.is-long {
-  font-size: 15px;
-  line-height: 20px;
-}
-html[data-app] .cx-cl-name.is-xlong {
-  font-size: 14px;
-  line-height: 18px;
-}
 html[data-app] .cx-cl-sub {
-  overflow: hidden;
   color: var(--q-label-2);
-  font: 400 13px/17px var(--q-font);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font: 400 13px/18px var(--q-font);
+  overflow-wrap: anywhere;
 }
-/* (Today picked once it's over: every class done, faded.) */
-html[data-app] .cx-cl.is-over {
-  opacity: 0.45;
+/* (A finished class: quiet, still read.) */
+html[data-app] .cx-cl.is-over > * {
+  opacity: 0.55;
 }
-/* A named break (lunch): its time, then a flat band with its cup and name. */
+html[data-app] .cx-cl.is-fold {
+  color: var(--q-label-2);
+}
+html[data-app] .cx-cl > .cx-cl-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--q-fill-3);
+  color: var(--q-label-2);
+}
+html[data-app] .cx-cl-chev {
+  display: grid;
+  flex: none;
+  margin-left: auto;
+  color: var(--q-label-3);
+  transform: rotate(90deg);
+}
+html[data-app] .cx-cl.is-open .cx-cl-chev {
+  transform: rotate(-90deg);
+}
+html[data-app] .cx-cl-chev svg {
+  width: 16px;
+  height: 16px;
+}
+/* A named break (lunch), 放學: a slim line. */
 html[data-app] .cx-cl.is-break {
-  align-items: center;
-  min-height: 28px;
+  min-height: 36px;
+  padding-block: 4px;
   color: var(--q-label-2);
   cursor: default;
 }
-html[data-app] .cx-cl.is-break .cx-cl-time {
-  justify-self: end;
-  padding-right: 4px;
-  color: var(--q-label-3);
-  font: 400 13px/16px var(--nv-display);
-  font-variant-numeric: tabular-nums;
-}
-html[data-app] .cx-cl-gap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: var(--q-fill-4, rgba(120, 120, 128, 0.1));
-}
-html[data-app] .cx-cl-gap .cx-cl-icon {
-  width: 22px;
+html[data-app] .cx-cl.is-break > .cx-cl-icon {
   height: 22px;
   background: none;
-  color: var(--q-label-3);
 }
-html[data-app] .cx-cl-gap .cx-cl-icon svg {
-  width: 15px;
-  height: 15px;
+html[data-app] .cx-cl.is-break .cx-cl-icon svg {
+  width: 16px;
+  height: 16px;
 }
-html[data-app] .cx-cl-gap .cx-cl-name {
-  color: var(--q-label-2);
-  font: 500 13px/16px var(--q-font);
-  white-space: nowrap;
+html[data-app] .cx-cl.is-break :is(.cx-cl-time, .cx-cl-name) {
+  font: 500 13px/18px var(--q-font);
 }
 
 /* ---- 倒數: graphite cards, the event's colour on its glyph, a bar at the top and its days ---- */
@@ -3997,36 +3666,19 @@ html.q-tabrail .cx-page {
 }
 
 /* Clock updates keep the remaining time and the next period aligned. */
-.cx-fl-mini-time,
-.cx-cl-time { font-variant-numeric: tabular-nums; }
+.cx-fl-mini-time { font-variant-numeric: tabular-nums; }
 .cx-tl-cell:focus-visible { outline: 2px solid var(--q-accent); outline-offset: -2px; }
 
 /* Adaptive */
-html[data-app] .cx-cl-block { box-shadow: none; }
-html[data-app] .cx-cl-when { font-variant-numeric: tabular-nums; }
-html[data-app] .cx-cl-block:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 2px; }
-
-
-html[data-app] .cx-cl.cx-next-up .cx-cl-block {
-  background:var(--q-surface);
-  box-shadow:inset 3px 0 0 var(--subject),var(--a-depth);
-}
-.cx-next-in { display:block; font:600 13px/18px var(--q-font); margin-block-end:4px; color:var(--q-label-2); }
 
 /* ---------- Adaptive: solid subjects (Jay 12-17: "the class app is ugly") ----------
    Every class is a solid tile of its subject's colour with white type, the
    same in light and dark: no pastel wash, no murky shade, no sweep or glow.
    (:root[data-app] and three [data-app]s outrank the light theme's washes.) */
-:root[data-app][data-app][data-app][data-app] :is(.cx-tl-cell:not(.is-empty), .cx-cl-block, .cx-cl.cx-next-up .cx-cl-block) {
+:root[data-app][data-app][data-app][data-app] .cx-tl-cell:not(.is-empty) {
   background: color-mix(in srgb, var(--subject) 74%, #000000);
   color: #ffffff;
   box-shadow: none;
-}
-:root[data-app][data-app][data-app][data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-icon, .cx-cl-icon svg) {
-  color: rgba(255, 255, 255, 0.8);
-}
-:root[data-app][data-app][data-app][data-app] .cx-cl-block .cx-cl-icon {
-  background: rgba(255, 255, 255, 0.18);
 }
 :root[data-app][data-app][data-app][data-app] .cx-tl-cell.is-swap:not(.is-now) {
   box-shadow: inset 0 0 0 2px var(--q-orange);
@@ -4167,17 +3819,14 @@ html[data-app][data-app][data-app] .cx-cd .cx-cl-icon { background: rgba(255, 25
    the class now is a solid fill (the screen's focus). Same in light and dark:
    the ink mixes the subject with the label colour, so it darkens on white and
    lightens on graphite. */
-:root[data-app] :is(.cx-tl-cell, .cx-cl-block) {
+:root[data-app] .cx-tl-cell {
   --cx-ink: color-mix(in oklab, var(--subject) 68%, var(--q-label));
   --cx-tint: color-mix(in oklab, var(--subject) 20%, var(--o2-card, var(--q-surface)));
 }
-:root[data-app][data-app][data-app][data-app] :is(.cx-tl-cell:not(.is-empty), .cx-cl-block, .cx-cl.cx-next-up .cx-cl-block) {
+:root[data-app][data-app][data-app][data-app] .cx-tl-cell:not(.is-empty) {
   background: var(--cx-tint);
   color: var(--cx-ink);
 }
-:root[data-app][data-app][data-app][data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-when) { color: var(--q-label-2); }
-:root[data-app][data-app][data-app][data-app] .cx-cl-block :is(.cx-cl-icon, .cx-cl-icon svg) { color: var(--cx-ink); }
-:root[data-app][data-app][data-app][data-app] .cx-cl-block .cx-cl-icon { background: color-mix(in oklab, var(--subject) 22%, transparent); }
 :root[data-app][data-app][data-app][data-app] .cx-tl-cell.is-now {
   background: var(--subject);
   color: #fff;
@@ -4191,43 +3840,6 @@ html[data-app][data-app][data-app][data-app] .cx-cd {
 html[data-app][data-app][data-app][data-app] .cx-cd :is(.cx-cd-top small, .cx-cd-big small) { color: var(--q-label-2); }
 html[data-app][data-app][data-app][data-app] .cx-cd .cx-cd-big :is(b, em) { color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); font-weight: 700; }
 html[data-app][data-app][data-app][data-app] .cx-cd .cx-cl-icon { background: color-mix(in oklab, var(--subject) 22%, transparent); color: color-mix(in oklab, var(--subject) 68%, var(--q-label)); }
-:root[data-app][data-app][data-app][data-app][data-app][data-app] .cx-cl-block :is(.cx-cl-sub, .cx-cl-when, .cx-cl-till) { color: var(--q-label-2); }
-
-/* ---- 今天's card is the family's card, not a slab of colour (Jay 12-28: "不好看是因為大大的
-   色塊"): the class's colour from the top-left corner fading into the card, as Sports' team heads
-   (12-20 漸層); the words the page's own; the colour kept where it means something: the glyph's
-   tile, the class now, the time's bar, the live dot. (heroStyle writes the colours on the card
-   itself, so its words are set again on what's inside it.) ---- */
-html[data-app][data-app] #cx-hero {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--q-hc-b) 38%, var(--nv-card, var(--q-surface))) 0%, color-mix(in srgb, var(--q-hc-b) 10%, var(--nv-card, var(--q-surface))) 55%, var(--nv-card, var(--q-surface)) 100%);
-  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--q-hc-b) 45%, transparent), var(--nv-lift, none);
-  color: var(--q-label);
-}
-html[data-app] #cx-hero > * {
-  --q-hc-on: var(--q-label);
-  --q-hc-quiet: var(--q-label-2);
-  --q-hc-well: var(--q-fill-3);
-  color: var(--q-label);
-}
-html[data-app] #cx-hero .nv-live {
-  background: var(--q-hc-b);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-hc-b) 28%, transparent);
-}
-html[data-app] #cx-hero .nv-mark {
-  background: var(--q-hc-b);
-  color: #fff;
-}
-html[data-app] #cx-hero .nv-bar > i,
-html[data-app] #cx-hero .nv-stop.is-now {
-  background: var(--q-hc-b);
-  color: #fff;
-}
-html[data-app] #cx-hero .nv-stop.is-done {
-  color: var(--q-label-2);
-}
-html[data-app] #cx-hero :is(.nv-facts, .nv-fact, .nv-foot) {
-  border-color: var(--q-sep);
-}
 
 /* ---- 一句話改課表 (Jay 12-28: "needs a bit UI improvement"): a quiet card, not a slab of blue
    (DESIGN §3: AI is quiet): its line with Orbit AI's mark, then a field with its edge and words

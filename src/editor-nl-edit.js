@@ -30,8 +30,7 @@
 // path (manual save, AI photo import, backup import) already runs through,
 // never trusting a class key, day/period reference, or time blindly.
 import { state } from './state.js';
-import { getLocale, t } from './strings.js';
-import { askTimetable, isQuestion, answerNode } from './class-ask.js';
+import { t } from './strings.js';
 import { readClassAct, startFocus, withCountdown } from './act.js';
 import { isEditorDirty } from './editor-backup.js';
 import { sessionFetch } from './sync.js';
@@ -506,18 +505,6 @@ async function submitNlEdit(rawText, { status, onDone, onApplied } = {}) {
       if (r.same) return void showNlEditInfo(t('nlEdit.noChangeTitle'), t('act.countdownSame'));
       status?.(t('nlEdit.ready'));
       showNlEditConfirm(current, r.next, { local: true, onApplied });
-      return;
-    }
-    // 問我的課表: a question (not an edit) is answered, never applied (class-ask.js).
-    if (isQuestion(rawText)) {
-      status?.(t('nlEdit.asking'));
-      const r = await askTimetable(String(rawText).trim(), { en: getLocale() === 'en' });
-      status?.(r.error || '', !!r.error);
-      if (r.line) {
-        showNlEditInfo(t('nlEdit.askTitle'), r.line);
-        // (Drawn, never a paragraph: the line, then the days' periods with the answer lit.)
-        document.getElementById('editor-confirm-msg')?.replaceChildren(answerNode(r, { en: getLocale() === 'en', note: r.ai ? t('nlEdit.askAiNote') : '' }));
-      }
       return;
     }
     // 調課 (a dated, one-time swap) first, from the words as typed: the

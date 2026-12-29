@@ -42,7 +42,7 @@ describe('an active break after the school day ends stays visible', () => {
     window.update();
 
     expect(document.getElementById('now-name').textContent).toBe('sleep');
-    expect(document.getElementById('timer-val').textContent).toBe('9小時後結束');
+    expect(document.getElementById('timer-val').textContent).toBe('9 小時後結束');
 
     const dashboard = document.querySelector('.dashboard');
     expect(dashboard.classList.contains('v3-15-day-finished')).toBe(false);
@@ -52,9 +52,6 @@ describe('an active break after the school day ends stays visible', () => {
     // special time (same as during the actual last class of the day) - this
     // class is what hides just the next-class column, not the whole timer.
     expect(dashboard.classList.contains('orbit-no-upcoming-class')).toBe(true);
-    // The foot: the next school day's first class (Wednesday's, in the fixture).
-    expect(document.getElementById('next-label').textContent).toBe('週三');
-    expect(document.getElementById('next-name').textContent).toBe('數學');
   });
 
   it('still hides the timer UI once the break itself has ended', () => {
@@ -63,7 +60,7 @@ describe('an active break after the school day ends stays visible', () => {
     setSimTime(13, 30);
     window.update();
 
-    expect(document.getElementById('cx-kicker').textContent).toBe('放學時間');
+    expect(document.getElementById('now-name').textContent).toBe('放學時間');
     expect(document.getElementById('timer-val')).toBeNull();
     expect(document.querySelector('.dashboard').classList.contains('orbit-no-school-day')).toBe(
       true
