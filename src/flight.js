@@ -1,6 +1,6 @@
 // ---- src/flight.js ----
 // 專注飛行: a focus timer that follows a real plane. 工具 opens a sheet:
-// how long (25, 50, 90 or typed), then three real flights in the air now
+// how long (25, 50, 90 or any hours and minutes), then three real flights in the air now
 // that land in about that time (the proxy's /flight). Picking one fills the
 // screen with a map of it flying, the time left large; it lands about when
 // the time's up. A plane that lands early hands over to another for the
@@ -28,6 +28,8 @@ import {
   clock,
   flightNo,
   minutesOf,
+  hoursOf,
+  lengthText,
   airlineName,
   cityName,
   hasZhAirline,
@@ -159,18 +161,40 @@ let sheet = null;
 // `minutes`: a length said (src/act.js, 「專注 50 分鐘」), else the last one chosen.
 export function openFlight({ minutes: said = null } = {}) {
   if (focus) return openFocus();
-  let minutes = said ? Math.min(MAX_MIN, Math.max(MIN_MIN, Math.round(said))) : Number(localStorage.getItem(MIN_KEY)) || PRESETS[0];
+  const kept = Number(localStorage.getItem(MIN_KEY));
+  let minutes = Math.min(MAX_MIN, Math.max(MIN_MIN, Math.round(said || kept || PRESETS[0])));
   const custom = !PRESETS.includes(minutes);
   const list = el('div', 'q-rowcard cx-fl-picks');
-  const input = el('input', 'cx-fl-custom-input');
-  Object.assign(input, { type: 'number', inputMode: 'numeric', min: String(MIN_MIN), max: String(MAX_MIN), step: '1', value: custom ? String(minutes) : '' });
-  input.setAttribute('aria-label', t('flight.customLabel'));
-  const customRow = el('label', 'cx-fl-custom', [input, el('span', '', t('flight.customLabel'))]);
+  // 自訂: hours and minutes, any length from a minute up to 99 小時 59 分.
+  const field = (label, max) => {
+    const input = el('input', 'cx-fl-custom-input');
+    Object.assign(input, { type: 'number', inputMode: 'numeric', min: '0', max: String(max), step: '1', enterKeyHint: 'done' });
+    input.setAttribute('aria-label', label);
+    return input;
+  };
+  const hoursIn = field(t('flight.hoursLabel'), 99);
+  const minsIn = field(t('flight.minutesLabel'), MAX_MIN);
+  const fill = n => {
+    const { h, m } = hoursOf(n);
+    hoursIn.value = String(h);
+    minsIn.value = String(m);
+  };
+  if (custom) fill(minutes);
+  const customRow = el('div', 'cx-fl-custom', [
+    el('label', 'cx-fl-custom-part', [hoursIn, el('span', '', t('flight.hoursLabel'))]),
+    el('label', 'cx-fl-custom-part', [minsIn, el('span', '', t('flight.minutesLabel'))])
+  ]);
+  customRow.setAttribute('role', 'group');
+  customRow.setAttribute('aria-label', t('flight.customLabel'));
   customRow.hidden = !custom;
+  const relay = el('p', 'cx-fl-relay', t('flight.relay'));
+  relay.hidden = true;
+  const typed = () => minutesOf({ h: hoursIn.value, m: minsIn.value });
   let ask = 0;
   const show = async (opts = {}) => {
     const n = minutes;
     const mine = ++ask;
+    relay.hidden = true;
     list.replaceChildren(...[0, 1, 2].map(() => el('div', 'q-ritem cx-fl-skel', [el('span', 'q-skel cx-fl-skel-logo'), el('span', 'cx-fl-skel-text', [el('span', 'q-skel'), el('span', 'q-skel')])])));
     let flights;
     try {
@@ -181,17 +205,19 @@ export function openFlight({ minutes: said = null } = {}) {
     }
     if (mine !== ask) return;
     if (!flights.length) {
-      list.replaceChildren(kitUI.empty({ icon: 'clock', title: t('flight.none', { n }), body: t('flight.noneBody'), action: { label: t('flight.retry'), onTap: () => show({ fresh: true }) } }));
+      list.replaceChildren(kitUI.empty({ icon: 'clock', title: t('flight.none', { n: lengthText(n, zh()) }), body: t('flight.noneBody'), action: { label: t('flight.retry'), onTap: () => show({ fresh: true }) } }));
       return;
     }
     const now = Date.now();
+    // (Longer than every plane up: the longest offered, and a word that the next one takes over.)
+    relay.hidden = !(Math.max(...flights.map(f => f.eta - now)) / 60_000 < n - Math.max(5, n * 0.2));
     list.replaceChildren(
       ...flights.map(f => {
         const leg = legOf(f);
         const row = button('q-ritem cx-fl-pick chevron', () => start(f, n), [
           airlineLogo(leg),
           el('span', 'q-ritem-text', [el('span', 'q-ritem-title cx-fl-route', [city(f.to)]), el('small', 'cx-fl-sub', [el('span', '', [t('flight.fromCity'), city(f.from), ' ·']), ' ', el('span', '', flightNo(f.no))])]),
-          el('span', 'q-ritem-end cx-fl-in', t('flight.landsIn', { n: Math.max(1, Math.round((f.eta - now) / 60_000)) }))
+          el('span', 'q-ritem-end cx-fl-in', lengthText(Math.max(1, Math.round((f.eta - now) / 60_000)), zh(), { short: true }))
         ]);
         return row;
       })
@@ -213,28 +239,32 @@ export function openFlight({ minutes: said = null } = {}) {
     onChange: id => {
       customRow.hidden = id !== 'custom';
       if (id === 'custom') {
-        input.value ||= String(minutes);
-        input.focus();
+        if (!hoursIn.value && !minsIn.value) fill(minutes);
+        (hoursOf(minutes).h ? hoursIn : minsIn).focus();
         return;
       }
       choose(Number(id));
     }
   });
   let typing = 0;
-  input.addEventListener('input', () => {
-    clearTimeout(typing);
-    typing = setTimeout(() => choose(minutesOf(input.value)), 700);
-  });
-  input.addEventListener('change', () => {
-    const n = minutesOf(input.value);
-    if (!n) input.value = String(minutes);
-    choose(n);
-  });
+  for (const input of [hoursIn, minsIn]) {
+    input.addEventListener('input', () => {
+      clearTimeout(typing);
+      typing = setTimeout(() => choose(typed()), 700);
+    });
+    // (Left: put the way it reads, 0 小時 150 分 as 2 小時 30 分; nothing usable, back to the length chosen.)
+    input.addEventListener('change', () => {
+      clearTimeout(typing);
+      const n = typed();
+      fill(n || minutes);
+      choose(n);
+    });
+  }
   sheet = kitUI.sheet({
     title: t('flight.title'),
     cls: 'cx-fl-sheet',
     closeLabel: t('common.close'),
-    body: [el('div', 'cx-fl-how', [seg, customRow]), kitUI.section(t('flight.pickSection'), list)],
+    body: [el('div', 'cx-fl-how', [seg, customRow]), kitUI.section(t('flight.pickSection'), [list, relay])],
     onClose: () => {
       sheet = null;
       ask += 1;
@@ -254,7 +284,7 @@ function start(flight, minutes) {
   openFocus();
 }
 function bookNotice() {
-  setFocusNotice(focus && !focus.done ? { at: focus.end, title: t('flight.notice'), body: t('flight.focused', { n: focus.minutes }), tag: 'focus' } : null);
+  setFocusNotice(focus && !focus.done ? { at: focus.end, title: t('flight.notice'), body: t('flight.focused', { n: lengthText(focus.minutes, zh()) }), tag: 'focus' } : null);
 }
 
 // ---- The screen while it flies ----
@@ -616,8 +646,8 @@ function flyCard(leg) {
 function endCard(leg, p) {
   const first = focus.legs[0];
   const title = p.landed ? t('flight.arrived', { city: cityName(leg.to, zh()) }) : t('flight.timeUp');
-  const lines = [t('flight.focused', { n: focus.minutes }), focus.legs.length > 1 ? t('flight.transfers', { n: focus.legs.length - 1 }) : null].filter(Boolean).join(' · ');
-  const still = p.landed ? null : el('p', 'cx-fl-still', t('flight.stillFlying', { no: flightNo(leg.no), n: Math.max(1, Math.round((p.eta - Date.now()) / 60_000)) }));
+  const lines = [t('flight.focused', { n: lengthText(focus.minutes, zh()) }), focus.legs.length > 1 ? t('flight.transfers', { n: focus.legs.length - 1 }) : null].filter(Boolean).join(' · ');
+  const still = p.landed ? null : el('p', 'cx-fl-still', t('flight.stillFlying', { no: flightNo(leg.no), n: lengthText(Math.max(1, Math.round((p.eta - Date.now()) / 60_000)), zh()) }));
   const trip = el('div', 'cx-fl-trip', [el('strong', '', first.from.iata || ''), el('span', 'cx-fl-trip-line', [el('i')]), el('strong', '', leg.to.iata || '')]);
   trip.querySelector('.cx-fl-trip-line i').innerHTML = PLANE;
   const done = button('q-btn primary large block', finishUp, t('flight.done'));

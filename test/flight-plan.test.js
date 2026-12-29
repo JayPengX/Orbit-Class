@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newFocus, readFocus, planeNow, withFix, wantsHandoff, clock, flightNo, minutesOf, airlineName, cityName, portCode, STALE_MS } from '../src/flight-plan.js';
+import { newFocus, readFocus, planeNow, withFix, wantsHandoff, clock, flightNo, minutesOf, hoursOf, lengthText, MAX_MIN, airlineName, cityName, portCode, STALE_MS } from '../src/flight-plan.js';
 
 const TPE = { iata: 'TPE', city: 'Taipei', lat: 25.0777, lon: 121.233 };
 const NRT = { iata: 'NRT', city: 'Tokyo', lat: 35.7647, lon: 140.386 };
@@ -51,7 +51,7 @@ describe('專注飛行', () => {
     expect(flightNo('7C6013')).toBe('7C 6013');
     expect(flightNo('EVA190')).toBe('EVA 190');
     expect(minutesOf('45')).toBe(45);
-    expect(minutesOf('5')).toBe(null);
+    expect(minutesOf('5')).toBe(5);
     expect(minutesOf('abc')).toBe(null);
     expect(airlineName(flight.airline, true)).toBe('長榮航空');
     expect(airlineName(flight.airline, false)).toBe('EVA Air');
@@ -59,6 +59,43 @@ describe('專注飛行', () => {
     expect(cityName({ iata: 'XYZ', city: 'Somewhere' }, true)).toBe('Somewhere');
     expect(cityName({ iata: 'TLS', city: 'Toulouse/Blagnac' }, true)).toBe('Toulouse');
     expect(cityName({ iata: 'ZZZ', city: 'Shanghai (Pudong)' }, false)).toBe('Shanghai');
+  });
+});
+
+describe('any length (12-28: was 10–180)', () => {
+  it('a minute up to 99 hours 59, typed as minutes, h:mm or the two fields', () => {
+    expect(minutesOf('1')).toBe(1);
+    expect(minutesOf('0')).toBe(null);
+    expect(minutesOf('')).toBe(null);
+    expect(minutesOf('240')).toBe(240);
+    expect(minutesOf('2:30')).toBe(150);
+    expect(minutesOf('2:75')).toBe(null);
+    expect(minutesOf({ h: '3', m: '' })).toBe(180);
+    expect(minutesOf({ h: '', m: '150' })).toBe(150);
+    expect(minutesOf({ h: '12', m: '5' })).toBe(725);
+    expect(minutesOf({ h: '99', m: '59' })).toBe(MAX_MIN);
+    expect(minutesOf({ h: '100', m: '0' })).toBe(null);
+    expect(minutesOf({ h: '-1', m: '90' })).toBe(null);
+    expect(minutesOf({ h: '', m: '' })).toBe(null);
+    expect(hoursOf(150)).toEqual({ h: 2, m: 30 });
+    expect(hoursOf(45)).toEqual({ h: 0, m: 45 });
+  });
+
+  it('a length in words', () => {
+    expect(lengthText(45, true)).toBe('45 分鐘');
+    expect(lengthText(120, true)).toBe('2 小時');
+    expect(lengthText(150, true)).toBe('2 小時 30 分鐘');
+    expect(lengthText(150, true, { short: true })).toBe('2 小時 30 分');
+    expect(lengthText(150, false)).toBe('2 h 30 min');
+    expect(lengthText(600, false)).toBe('10 h');
+  });
+
+  it('a focus of ten hours: the time is kept whole, and a plane landing before it hands over', () => {
+    const f = newFocus(flight, 600, now);
+    expect(f.end - f.start).toBe(600 * 60_000);
+    expect(clock(f.end - now)).toBe('10:00:00');
+    f.legs[0] = { ...f.legs[0], landed: true };
+    expect(wantsHandoff(f, now + 80 * 60_000)).toBe(true);
   });
 });
 

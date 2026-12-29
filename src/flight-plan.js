@@ -10,9 +10,13 @@ import { currentLeg, focusLeft } from './flight-store.js';
 
 export { STORE_KEY, readFocus, focusLeft, currentLeg, clock, flightNo } from './flight-store.js';
 
+// Quick lengths on the sheet; any other is typed as hours and minutes, from a
+// minute up to 99 hours 59 (Jay 12-28: "more infinite and flexible"; it was
+// 10–180). Longer than any plane up: the longest one, then the next plane
+// for the rest each time one lands (wantsHandoff).
 export const PRESETS = [25, 50, 90];
-export const MIN_MIN = 10;
-export const MAX_MIN = 180;
+export const MIN_MIN = 1;
+export const MAX_MIN = 99 * 60 + 59;
 // A fix older than this: the plane is out of range (over the sea), its place worked out.
 export const STALE_MS = 120_000;
 // Time left that's worth another plane when one lands early.
@@ -47,11 +51,32 @@ export function planeNow(leg, now) {
 // Landed with time still to go: another plane for the rest.
 export const wantsHandoff = (focus, now) => !focus.done && planeNow(currentLeg(focus), now).landed && focusLeft(focus, now) >= HANDOFF_MS;
 
-// Minutes chosen by hand: whole, within what the proxy finds planes for.
+// Minutes chosen by hand: whole, from a minute up to MAX_MIN. Typed as
+// minutes ("150"), hours and minutes ("2:30") or the two fields of the
+// sheet ({ h: 2, m: 30 }; minutes past 59 are fine, 0 h 150 m is 2 h 30).
 export const minutesOf = v => {
-  const n = Math.round(Number(v));
+  let n;
+  if (v && typeof v === 'object') {
+    const h = v.h === '' || v.h == null ? 0 : Number(v.h);
+    const m = v.m === '' || v.m == null ? 0 : Number(v.m);
+    n = h >= 0 && m >= 0 ? h * 60 + m : NaN;
+  } else {
+    const hm = /^\s*(\d{1,2})\s*[:：]\s*(\d{1,2})\s*$/.exec(String(v ?? ''));
+    n = hm ? (Number(hm[2]) < 60 ? Number(hm[1]) * 60 + Number(hm[2]) : NaN) : String(v ?? '').trim() === '' ? NaN : Number(v);
+  }
+  n = Math.round(n);
   return Number.isFinite(n) && n >= MIN_MIN && n <= MAX_MIN ? n : null;
 };
+// A length as the sheet's two fields: { h, m }.
+export const hoursOf = n => ({ h: Math.floor(n / 60), m: n % 60 });
+// A length in words: 「2 小時 30 分鐘」, "2 h 30 min" (`short`: 「2 小時 30 分」).
+export function lengthText(n, zh, { short = false } = {}) {
+  const { h, m } = hoursOf(Math.max(0, Math.round(n)));
+  const mins = zh ? (short ? `${m} 分` : `${m} 分鐘`) : `${m} min`;
+  if (!h) return mins;
+  const hours = zh ? `${h} 小時` : `${h} h`;
+  return m ? `${hours} ${mins}` : hours;
+}
 
 // Names in Chinese where Taiwan has them (the rest as the source has them,
 // in English): the airlines people here fly and the airports they fly to.
