@@ -2480,7 +2480,7 @@ body.cx-flying {
    A wide page (html.q-wide: 640 px and more) lays the tabs out in columns of
    a phone's width, in the phone's order: 今天's card across the top, the
    day's classes beside the countdowns under it; 課表's two weeks side by
-   side (調課 beside them on a computer); 工具's week beside its tools. */
+   side, 調課 under them; 工具's week beside its tools. */
 :root.q-wide {
   --q-page-max: var(--q-wide-max, 1180px);
 }
@@ -2492,10 +2492,8 @@ body.cx-flying {
   padding: 2px 0 0;
   overflow: visible;
 }
-/* The strip of days across the page; under it the day's classes, 待辦,
-   學校公告 and the countdowns dealt into two columns of even height (the
-   kit's .q-flow), their heads level, 8px under the days. */
-html[data-app] #cx-days + .cx-today-cols.q-flow-laid {
+/* The strip of days across the page; under it the board's columns, their heads level. */
+html[data-app] #cx-days + .cx-today-cols:is(.q-flow-laid, .q-board-laid) {
   margin-top: 8px;
 }
 /* 課表: both weeks, each a card under its name. */
@@ -2510,23 +2508,14 @@ html[data-app] #cx-days + .cx-today-cols.q-flow-laid {
 .cx-week-one > .q-list-head {
   margin: 0 4px 8px;
 }
-:root.q-w3 #panel-week:not([hidden]) {
+/* (A tablet or a computer: the periods as tall as the screen has room for, 調課 under the weeks in columns.) */
+:root[data-app].q-float #cx-grid.is-both .cx-tl-grid {
+  --cx-cell-h: clamp(48px, calc((100dvh - 400px) / var(--periods, 8)), 76px);
+}
+:root.q-float #cx-swaps > .q-rowcard {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  column-gap: var(--q-s-5, 24px);
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 }
-:root.q-w3 #panel-week > :not(#cx-grid, #cx-swaps) {
-  grid-column: 1 / -1;
-}
-:root.q-w3 #cx-swaps {
-  margin-top: 0;
-}
-:root.q-w3 #cx-swaps > .q-section-head {
-  margin-top: 0;
-}
-/* 工具: the week beside the rest; its first section's head level with the week's top. */
-
 /* Sheets on a tablet or a computer: a card in the middle of the screen,
    every corner round (the kit's .q-float), rising in place. */
 :root.q-float :is(.cx-sheet, .assign-sheet) {

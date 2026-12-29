@@ -78,6 +78,7 @@ function drawGrid(monday, now) {
   const short = shortNames(cols.flatMap(c => c.rows.map(x => processSplitName(x, c.week).n || '')));
   const grid = el('div', 'cx-tl-grid');
   grid.style.setProperty('--days', String(days.length));
+  grid.style.setProperty('--periods', String(periods));
   // Every piece placed by row and column: a class held over periods back to back is one block, and
   // today's column a plate behind its classes. Rows: the heads, then each period (a long break, lunch, a line of its own).
   const at = (node, row, col, span = 1) => ((node.style.gridRow = `${row} / span ${span}`), (node.style.gridColumn = String(col)), node);

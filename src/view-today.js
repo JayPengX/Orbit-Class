@@ -202,12 +202,15 @@ export function renderTodayList({ week, curDay, now }) {
   $('cx-hero')?.toggleAttribute('hidden', none);
   sec.hidden = !items.length;
   list.replaceChildren(...(none ? items : [el('div', rows.length ? 'q-rowcard cx-cls' : 'q-rowcard cx-day', items)]));
-  // On a wide screen: the day's classes, 待辦, 學校公告 and the countdowns dealt
-  // into two even columns, once; the kit deals them again as each fills in
-  // (.q-flow-refit) or the width crosses a step (Jay's iPad 2026-11-11: one
-  // class on the left beside a long right column).
+  // On a wide screen: the classes, 待辦 with 學校公告, the countdowns, a column each
+  // (the kit's board, laid once; it lays itself again as each fills in).
   const cols = document.querySelector('.cx-today-cols');
-  if (cols && !cols.__qFlowN) kitUI.flowColumns(cols);
+  if (cols && !cols.__qSpec) {
+    const news = $('cx-news');
+    const todos = $('cx-todos');
+    const counts = $('cx-countdowns');
+    kitUI.board?.({ phone: [sec, todos, news, counts], cols3: [[sec], [todos, news], [counts]], cols2: [[sec], [todos, news, counts]] }, cols);
+  }
 }
 
 // The day 今天's list shows: the family's strip of days (the kit's, as every
