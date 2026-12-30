@@ -26,3 +26,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 學校公告摘要 (only the ones for this student) — `src/school-news.js`: `openSchoolPicker`, `renderSchoolNews`, `forMe`, `/class-news`
 - 學校公告 as a notice: the school watched with the Worker from the newest one the phone has, a tap opens them all (#news) — `src/school-news.js`, `src/sync.js`: `export function newsWatch`, `function setNewsNotice`, `const fromNotice`
 - Told, not only asked (Jay 11-14): 「開始專注飛行 50 分鐘」 in the AI box opens 專注飛行 on that length, 「加段考倒數 11/30」 offers the countdown to 套用; read by code (kit act.mjs), no AI call — `src/act.js`, `src/editor-nl-edit.js`: `readClassAct`, `startFocus`, `withCountdown`
+- A phone on its side: 課表's seven periods on one screen, both weeks side by side — `css/styles.css`: `q-side`

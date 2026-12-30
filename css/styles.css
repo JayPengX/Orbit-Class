@@ -3156,6 +3156,40 @@ html[data-app] .cx-tl-gap small {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* A phone on its side: all seven periods and lunch on one screen, a day's name beside its date. */
+html.q-side[data-app] .cx-week-one > .q-list-head {
+  margin-bottom: 4px;
+}
+html.q-side[data-app] .cx-grid-card {
+  padding: 6px 8px;
+}
+html.q-side[data-app] .cx-tl-grid {
+  --cx-cell-h: clamp(28px, calc((100dvh - 118px) / var(--periods, 7) - 7px), 44px);
+  gap: 3px;
+}
+html.q-side[data-app] .cx-tl-day {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 0 2px;
+}
+html.q-side[data-app] .cx-tl-day b {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+html.q-side[data-app] .cx-tl-num {
+  font-size: 14px;
+  line-height: 15px;
+}
+html.q-side[data-app] .cx-tl-gap {
+  min-height: 18px;
+  margin: 0;
+}
+html.q-side[data-app][data-app] .cx-tl-cell {
+  border-radius: 9px;
+}
 /* A day off: one block down its column (across its days for a week off), its name in it. */
 html[data-app] .cx-tl-off {
   position: relative;
