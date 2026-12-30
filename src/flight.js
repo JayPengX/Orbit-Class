@@ -279,6 +279,7 @@ function start(flight, minutes) {
   focus = newFocus(flight, minutes, Date.now());
   save(focus, { pass: true });
   bookNotice();
+  kitUI.usageCount?.('focus', minutes <= 30 ? '30' : minutes <= 60 ? '60' : minutes <= 120 ? '120' : 'long');
   sheet?.close();
   kitUI.tick();
   openFocus();

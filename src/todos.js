@@ -190,7 +190,10 @@ export function openTodoSheet(todo, { onSaved = () => {} } = {}) {
     const list = todos();
     const i = list.findIndex(x => x.id === out.id);
     if (i >= 0) list[i] = out;
-    else list.push(out);
+    else {
+      list.push(out);
+      kitUI.usageCount?.('todo', out.due ? 'dated' : 'plain');
+    }
     saveTodos(list);
     s.close();
     onSaved();

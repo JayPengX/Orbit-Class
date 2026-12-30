@@ -16,6 +16,7 @@ import { sessionFetch } from './sync.js';
 import { proxyPath } from './proxy-config.js';
 import { applyStaticTranslations } from './i18n-dom.js';
 import { t } from './strings.js';
+import * as kitUI from '#kit/ui.mjs';
 
 // ---- js/gemini-ocr.js ----
 // What one submitted file may be. The three "decodable" image types are the
@@ -1514,6 +1515,7 @@ function mountOCRImporter({
     if (imageInput) imageInput.disabled = true;
     imageLabel?.classList.add('is-disabled');
     state.isOcrProcessing = true;
+    kitUI.usageCount?.('timetable', 'photo');
     const stopEta = startEtaTimer(etaElement, sources.length);
     try {
       status(
